@@ -84,15 +84,23 @@ a { color: var(--gold); }
 #real { font-weight: bold; }
 
 @media (min-width: 900px) {
-  :root { --h: 100vh; }
-  main { display: grid; grid-template-columns: 43fr 57fr; }
-  #mum { position: sticky; top: 0; height: 100vh; min-height: 620px; }
+  :root { --h: 100vh; --left: min(43vw, 68vh); } /* on a low screen her side gets narrower, so the phone never slides under the words */
+  main { display: grid; grid-template-columns: var(--left) 1fr; }
+  #mum { position: sticky; top: 0; height: 100vh; min-height: 560px; }
   .stage { --w: max(100%, calc(var(--h) * .664)); }
   .talk { padding: calc(var(--h) * .5) 2rem 1.2rem; }
   #sentence p:first-child { font-size: 1.45rem; }
-  header { right: auto; width: 43%; }
+  header { right: auto; width: var(--left); }
   .desk { --w: 112%; aspect-ratio: 1360 / 1230; margin-top: -21%; } #terminal { top: 34.2%; height: 43.6%; font-size: .78rem; padding: .5rem .7rem; } .desk::after { inset: 80% 0 0; }
   #sonTitle { top: .6rem; left: 2rem; }
   #compare figure { grid-column: auto; } #compare iframe { height: 15rem; }
   #after { padding: 0 2rem 3rem; margin-top: -1.5rem; } .polaroid { display: none; } /* he is already on the wall, right beside */
+}
+@media (min-width: 900px) and (max-height: 860px) {
+  .talk { padding: calc(var(--h) * .5) 1.4rem 1rem; } #who { font-size: .85rem; } #sentence p { font-size: .92rem; margin-bottom: .2rem; } #sentence p:first-child { font-size: 1.2rem; } #sentence p:last-child:not(:first-child) { font-size: .8rem; }
+  #answers button { min-height: 3.4rem; font-size: 1.05rem; } #answers #mic { min-height: 2.5rem; font-size: .95rem; }
+}
+@media (min-width: 900px) and (max-height: 700px) {
+  .stage { top: -1.6rem; } .talk { padding: calc(var(--h) * .47) 1rem .7rem; } #who { font-size: .78rem; margin: 0; } #sentence p { font-size: .84rem; margin-bottom: .1rem; } #sentence p:first-child { font-size: 1.02rem; } #sentence p:last-child:not(:first-child) { font-size: .74rem; }
+  #answers { gap: .35rem; margin-top: .3rem; } #answers button { min-height: 2.9rem; font-size: .95rem; } #answers #mic { min-height: 2.1rem; font-size: .88rem; }
 }

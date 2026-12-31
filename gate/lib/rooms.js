@@ -73,9 +73,10 @@ export function createRooms({ dir, here, cell, ears, coder, gateUrl, wait = 2 * 
     room.push = () => {
       if (room.busy) return false;
       room.busy = true; const plea = PLEAS[lang][Math.min(room.tries, 2)]; room.tries += 1;
-      if (ringing >= atOnce) { line.push(() => start(plea)); room.tell('queue', { before: line.length }); } else start(plea);
+      if (ringing >= atOnce) { line.push(() => (room.listeners.size ? start(plea) : skip())); room.tell('queue', { before: line.length }); } else start(plea);
       return true;
     };
+    const skip = () => { room.busy = false; line.shift()?.(); }; // she left before her turn
     function start(plea) {
       ringing += 1; room.tell('line', { text: `$ git push -o "${plea}" mum main` });
       const p = spawn('git', ['push', '-o', plea, `${gateUrl}/v/${token}/site.git`, 'main'], { cwd: seed.dir, env: { PATH: process.env.PATH, HOME: home, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0',

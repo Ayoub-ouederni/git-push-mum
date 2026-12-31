@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 const root = join(import.meta.dirname, '..'), T = mkdtempSync(join(tmpdir(), 'mum-')), son = join(T, 'son');
-const P = { gate: 9301, cell: 9302, prod: 9303, deploy: 9304, tg: 9305, id: 9306, ears: 9307, ai: 9308 };
+const B = Number(process.env.TEST_PORTS ?? 9300), P = { gate: B + 1, cell: B + 2, prod: B + 3, deploy: B + 4, tg: B + 5, id: B + 6, ears: B + 7, ai: B + 8 };
 const phone = [], procs = []; let nextUpdate = 1, key, hookSecret;
 const MUM = 7311100042, STRANGER = 7322200042;
 const people = { son: { id: 'user_son', email: 'ayb@gmail.com' }, sonAgain: { id: 'user_son2', email: 'a.yb+mum@gmail.com' }, mum: { id: 'user_mum', email: 'mum@example.com' }, aunt: { id: 'user_aunt', email: 'aunt@example.com' } };

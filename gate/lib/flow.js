@@ -219,5 +219,8 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
     for (const a of db.where("status = 'held' AND created_at > ?", now() - 86400000)) await quietly(tg.ring(a, true).then((m) => db.update(a.id, { message_id: m.message_id })));
   }
 
-  return { handlePush, decide, update, hear, listen, morning, undo, wish: wishes.ask, signed: papers.signed };
+  // Rehearsals only: the visitor closed the page while it was ringing. Same as nobody answering.
+  const hangUp = () => { for (const line of waiting.values()) line.wake('late'); };
+
+  return { handlePush, hangUp, decide, update, hear, listen, morning, undo, wish: wishes.ask, signed: papers.signed };
 }

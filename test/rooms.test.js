@@ -7,7 +7,7 @@ import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const root = join(import.meta.dirname, '..'), T = mkdtempSync(join(tmpdir(), 'rooms-')), G = 'http://127.0.0.1:9401', procs = [], reached = [];
+const root = join(import.meta.dirname, '..'), T = mkdtempSync(join(tmpdir(), 'rooms-')), B = Number(process.env.TEST_PORTS ?? 9300) + 100, G = `http://127.0.0.1:${B + 1}`, procs = [], reached = [];
 const wait = async (f, ms = 12000) => { const t = Date.now(); for (;;) { const v = await f(); if (v) return v; if (Date.now() - t > ms) throw new Error(`timeout: ${f}`); await new Promise((r) => setTimeout(r, 30)); } };
 const start = (file, env, ready) => { const p = spawn(process.execPath, [join(root, file)], { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'inherit'] }); procs.push(p); return wait(() => fetch(ready).then(() => true, () => false)); };
 const post = async (path, body, type) => (await fetch(G + path, { method: 'POST', body, headers: type ? { 'content-type': type } : {} })).json();
@@ -19,11 +19,11 @@ async function visitor(lang = 'en') {
   return { room, events, seen, stop, lines: () => events.filter((e) => e.type === 'line').map((e) => e.text).join('\n'), page: async (f = 'pay.html') => (await fetch(`${G}/v/${room}/page/${f}`)).text(), post: (p, b, t) => post(`/v/${room}/${p}`, b, t) };
 }
 before(async () => {
-  const ears = http.createServer(async (q, r) => { let b = ''; for await (const c of q) b += c; const [text, sure] = JSON.parse(b)[new URL(q.url, 'http://x').searchParams.get('language')] ?? ['', 0]; r.end(JSON.stringify({ results: { channels: [{ alternatives: [{ transcript: text, confidence: sure }] }] } })); }).listen(9403);
-  const tg = http.createServer((q, r) => { reached.push(q.url); r.end('{"ok":true,"result":{}}'); }).listen(9404); // the real phone: must never be called
+  const ears = http.createServer(async (q, r) => { let b = ''; for await (const c of q) b += c; const [text, sure] = JSON.parse(b)[new URL(q.url, 'http://x').searchParams.get('language')] ?? ['', 0]; r.end(JSON.stringify({ results: { channels: [{ alternatives: [{ transcript: text, confidence: sure }] }] } })); }).listen(B + 3);
+  const tg = http.createServer((q, r) => { reached.push(q.url); r.end('{"ok":true,"result":{}}'); }).listen(B + 4); // the real phone: must never be called
   procs.push({ kill: () => { for (const s of [ears, tg]) { s.closeAllConnections(); s.close(); } } });
-  await start('cell/server.js', { PORT: 9402 }, 'http://127.0.0.1:9402/');
-  await start('gate/server.js', { PORT: 9401, GATE_DATA: join(T, 'gate'), GATE_URL: G, CELL_URL: 'http://127.0.0.1:9402', DEEPGRAM_BASE: 'http://127.0.0.1:9403', TELEGRAM_BASE: 'http://127.0.0.1:9404', DEPLOY_URL: 'http://127.0.0.1:1', SPRITE_CTL: 'false', ROOM_WAIT_MS: '5000', ROOMS_AT_ONCE: '2', ROOMS_PER_HOUR: '10' }, `${G}/registry.json`);
+  await start('cell/server.js', { PORT: B + 2 }, `http://127.0.0.1:${B + 2}/`);
+  await start('gate/server.js', { PORT: B + 1, GATE_DATA: join(T, 'gate'), GATE_URL: G, CELL_URL: `http://127.0.0.1:${B + 2}`, DEEPGRAM_BASE: `http://127.0.0.1:${B + 3}`, TELEGRAM_BASE: `http://127.0.0.1:${B + 4}`, DEPLOY_URL: 'http://127.0.0.1:1', SPRITE_CTL: 'false', ROOM_WAIT_MS: '5000', ROOMS_AT_ONCE: '2', ROOMS_PER_HOUR: '13', GONE_MS: '300' }, `${G}/registry.json`);
 });
 after(() => procs.forEach((p) => p.kill()));
 
@@ -52,6 +52,11 @@ test('when the line is busy, the next one waits for its turn', async () => {
   const [a, b] = await Promise.all([visitor(), visitor()]); await Promise.all([a.seen('ring'), b.seen('ring')]);
   const c = await visitor(); assert.equal((await c.seen('queue')).before, 1); assert.ok(!c.events.some((e) => e.type === 'ring'));
   await a.post('no'); await c.seen('ring'); await b.post('no'); await c.post('no'); await c.seen('end'); [a, b, c].forEach((x) => x.stop.abort());
+});
+test('a closed page frees the line', async () => {
+  const [a, b] = await Promise.all([visitor(), visitor()]); await Promise.all([a.seen('ring'), b.seen('ring')]);
+  const c = await visitor(); await c.seen('queue'); const t = Date.now(); a.stop.abort(); await c.seen('ring'); assert.ok(Date.now() - t < 2500, 'long before the call would have timed out');
+  assert.ok(!b.events.some((e) => e.type === 'end'), 'the others keep ringing'); await b.post('no'); await c.post('no'); await c.seen('end'); [b, c].forEach((x) => x.stop.abort());
 });
 test('a stranger can ask for bigger letters, and her son finds the commit', async () => {
   const v = await visitor(); await v.seen('ring'); assert.equal((await v.post('wish', 'It is written too small')).ok, false, 'one thing at a time'); await v.post('no'); await v.seen('end');

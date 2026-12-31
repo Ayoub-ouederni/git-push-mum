@@ -70,7 +70,7 @@ cfg.preview = ({ before, after, page }) => {
   return `${env.GATE_URL}/look/${token}/?page=${encodeURIComponent(page)}`;
 };
 const flow = createFlow({ db, tg, cell, prod, id, ears, coder, cfg });
-const rooms = createRooms({ dir: `${cfg.data}/rooms`, here, cell, ears, coder, gateUrl: env.GATE_URL || `http://127.0.0.1:${cfg.port}`, wait: Number(env.ROOM_WAIT_MS || 120000), atOnce: Number(env.ROOMS_AT_ONCE || 6),
+const rooms = createRooms({ dir: `${cfg.data}/rooms`, here, cell, ears, coder, gateUrl: env.GATE_URL || `http://127.0.0.1:${cfg.port}`, wait: Number(env.ROOM_WAIT_MS || 120000), atOnce: Number(env.ROOMS_AT_ONCE || 14),
   count: (v) => { const n = db.setting('strangers') ?? {}; db.set('strangers', { ...n, [v]: (n[v] ?? 0) + 1 }); } });
 
 const same = (a, b) => { const [x, y] = [a, b].map((s) => createHash('sha256').update(String(s)).digest()); return timingSafeEqual(x, y); };
@@ -144,7 +144,7 @@ async function visit(q, r, u) {
     room.events.slice(Number(q.headers['last-event-id'] || 0)).forEach(send); room.listeners.add(send);
     // A forgotten tab must not keep the Sprite awake all night.
     const beat = setInterval(() => { if (!room.busy && Date.now() - room.seen > 5 * 60000) { r.write('event: bye\ndata: {}\n\n'); r.end(); } else r.write(': \n\n'); }, 10000);
-    return r.on('close', () => { clearInterval(beat); room.listeners.delete(send); });
+    return r.on('close', () => { clearInterval(beat); room.listeners.delete(send); setTimeout(() => { if (!room.listeners.size) room.flow.hangUp(); }, Number(env.GONE_MS || 20000)).unref(); }); // she left: free the line for the next one
   }
   if (q.method !== 'POST') return r.writeHead(404).end();
   if (rest === '/voice') {
@@ -205,9 +205,9 @@ async function inside(q, r) {
   const [path, room] = q.url.split('?room=');
   if (path === '/push') {
     const push = JSON.parse(await readBody(q, 4 << 20));
-    const line = (o) => r.write(`${JSON.stringify(o)}\n`);
-    const exit = await (room ? rooms.get(room).flow : flow).handlePush(push, (say) => line({ say })).catch((e) => { console.error(e); line({ say: 'Something broke at the gate. Nothing goes live.' }); return 1; });
-    line({ exit }); return r.end();
+    const say = (text) => r.write(`say ${String(text).replace(/\s+/g, ' ')}\n`); // one line each: her words can never look like an order
+    const exit = await (room ? rooms.get(room).flow : flow).handlePush(push, say).catch((e) => { console.error(e); say('Something broke at the gate. Nothing goes live.'); return 1; });
+    return r.end(`exit ${exit === 0 ? 0 : 1}\n`);
   }
   if (q.url === '/morning') { await flow.morning(); return r.end('ok\n'); }
   r.writeHead(404).end();

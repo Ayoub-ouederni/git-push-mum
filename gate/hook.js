@@ -3,7 +3,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import http from 'node:http';
 
 const say = (l) => console.log(l);
 const die = (l) => { say(l); process.exit(1); };
@@ -39,14 +38,5 @@ const body = JSON.stringify({
   facts: { files, commits: Number(text(['rev-list', '--count', ...range])), subject: clean(text(['log', '-1', '--format=%s', sha])) },
 });
 
-let verdict = 1, rest = '';
-const req = http.request({ socketPath: process.env.GATE_SOCK || `${DATA}/gate.sock`, path: process.env.GATE_PUSH || '/push', method: 'POST' }, (res) => {
-  res.setEncoding('utf8');
-  res.on('data', (d) => {
-    const lines = (rest + d).split('\n'); rest = lines.pop();
-    for (const l of lines) { const m = JSON.parse(l); if ('say' in m) say(m.say); else verdict = m.exit; }
-  });
-  res.on('end', () => process.exit(verdict));
-});
-req.on('error', () => die('The line to mum is down. Nothing goes live.'));
-req.end(body);
+// The wait can last ten minutes: a small curl does it, not this process. See hooks/pre-receive.
+writeFileSync(process.env.GATE_ASK, body);

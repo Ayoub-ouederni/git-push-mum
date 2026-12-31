@@ -19,21 +19,21 @@ for (const m of ['mic', 'mic2']) $(m).lastChild.textContent = W.mic;
 // What the gate tells her, wherever she is on the page.
 const note = (t) => { $('note').textContent = tie(t); $('reply').textContent = tie(t); };
 
-// A browser stays silent until the first touch. After that, the phone really rings.
-let sound = null, bell = 0;
-const wakeSound = () => { sound ??= new (window.AudioContext ?? window.webkitAudioContext)(); sound.resume(); };
+// A browser stays silent until the first touch. After that, the phone really rings: a real one, in step with its shaking.
+let sound = null, bell = 0, ring = null, ringingNow = null;
+const wakeSound = () => {
+  if (!sound) { sound = new (window.AudioContext ?? window.webkitAudioContext)(); fetch('ring.mp3').then((r) => r.arrayBuffer()).then((b) => sound.decodeAudioData(b)).then((b) => { ring = b; if (body.dataset.state === 'ringing' && bell) ringOnce(); }).catch(() => {}); }
+  sound.resume();
+};
 addEventListener('pointerdown', wakeSound, { once: true });
 function ringOnce() {
   navigator.vibrate?.([400, 200, 400]);
-  if (sound?.state !== 'running') return;
-  for (const at of [0, 0.6]) for (const hz of [1180, 1480]) {
-    const o = sound.createOscillator(), g = sound.createGain(), m = sound.createOscillator(), d = sound.createGain(), t = sound.currentTime + at;
-    o.type = 'triangle'; o.frequency.value = hz; m.frequency.value = 22; d.gain.value = 0.05; m.connect(d).connect(g.gain);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.5);
-    o.connect(g).connect(sound.destination); o.start(t); m.start(t); o.stop(t + 0.5); m.stop(t + 0.5);
-  }
+  if (sound?.state !== 'running' || !ring) return;
+  hush(); const o = sound.createBufferSource(), g = sound.createGain(); g.gain.value = .5; o.buffer = ring; o.connect(g).connect(sound.destination); o.start(); ringingNow = { o, g };
 }
-function ringing(on) { clearInterval(bell); bell = 0; if (on) { ringOnce(); bell = setInterval(ringOnce, 3000); } }
+// She picks up: the bell is cut short, not left to finish.
+function hush() { if (!ringingNow) return; const { o, g } = ringingNow; ringingNow = null; g.gain.setTargetAtTime(0, sound.currentTime, .03); o.stop(sound.currentTime + .2); }
+function ringing(on) { clearInterval(bell); bell = 0; if (!on) hush(); else { ringOnce(); bell = setInterval(ringOnce, 3000); } }
 
 const state = (s) => { body.dataset.state = s; ringing(s === 'ringing'); };
 const mood = (m) => { body.dataset.mood = m; }; // his photo on her wall

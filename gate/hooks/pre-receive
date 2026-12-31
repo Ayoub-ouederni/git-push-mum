@@ -1,2 +1,11 @@
 #!/bin/sh
-exec "$GATE_NODE" "$GATE_HOOK"
+# Sets the exact version aside, then waits on the line for her answer. Without a clear "exit 0" from the gate, nothing goes live.
+GATE_ASK=$(mktemp) && export GATE_ASK || exit 1
+trap 'rm -f "$GATE_ASK"' EXIT
+"$GATE_NODE" "$GATE_HOOK" || exit 1
+curl -sN --unix-socket "$GATE_SOCK" -H 'content-type: application/json' --data-binary "@$GATE_ASK" "http://gate$GATE_PUSH" | {
+  code=
+  while IFS= read -r line; do case $line in "say "*) printf '%s\n' "${line#say }" ;; "exit "*) code=${line#exit } ;; esac; done
+  [ -n "$code" ] || { echo 'The line to mum is down. Nothing goes live.'; code=1; }
+  exit "$code"
+}

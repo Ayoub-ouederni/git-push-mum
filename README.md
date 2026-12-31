@@ -128,6 +128,6 @@ ops/keychain.sh       # your push key goes straight into the Mac keychain
 
 ## Credits
 
-The living room, the phone and the son are generated pictures: prompts in `design/`. The code was written with Claude Code during Hack-mas. The mother is real.
+The living room, the phone and the son are generated pictures: prompts in `design/`. The bell is a real one: [UK GPO telephone model 706](https://freesound.org/s/686655/), recorded by odilonmarcenaro, CC0. The code was written with Claude Code during Hack-mas. The mother is real.
 
 MIT licence.
