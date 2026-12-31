@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$GATE_NODE" "$GATE_HOOK"

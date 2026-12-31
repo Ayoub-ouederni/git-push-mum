@@ -1,0 +1,7 @@
+*.log
+.DS_Store
+.env*
+data/
+design/*.err
+design/*.json
+node_modules/
