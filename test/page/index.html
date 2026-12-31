@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approved by my mother</title>
+<style>
+body { font: 18px/1.5 Georgia, serif; margin: 10vh auto; max-width: 34rem; padding: 0 1rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Approved by my mother</h1>
+<p>Nothing on this page goes live unless my mother says yes. She does not know how to code.</p>
+<p id="stamp">Waiting for her first yes.</p>
+</main>
+<script>
+fetch('/live/version.json').then((r) => r.json()).then((v) => {
+  if (!v.at) return;
+  const time = new Date(v.at).toLocaleString('en-GB', { timeZone: 'Africa/Tunis', dateStyle: 'long', timeStyle: 'short' });
+  const who = { mum: 'My mother approved this version', 'stand-in': 'Rehearsal: somebody standing in for my mother approved this version', daylight: 'Published in daylight, when she lets me work' }[v.by];
+  document.getElementById('stamp').textContent = who + ' (' + time + ', Tunis time).';
+}).catch(() => {});
+</script>
+</body>
+</html>
