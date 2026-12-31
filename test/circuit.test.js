@@ -67,7 +67,7 @@ before(async () => {
   const dg = http.createServer(async (q, r) => { let b = ''; for await (const c of q) b += c; const p = new URL(q.url, 'http://x').searchParams, [text, sure] = JSON.parse(b)[p.get('language')] ?? ['', 0];
     if (text === 'broken' || p.get('mip_opt_out') !== 'true') return r.writeHead(500).end();
     r.end(JSON.stringify({ results: { channels: [{ alternatives: [{ transcript: text, confidence: sure }] }] } })); }).listen(P.ears); procs.push({ kill: () => { dg.closeAllConnections(); dg.close(); } });
-  const ai = http.createServer(async (q, r) => { let b = ''; for await (const c of q) b += c; asked.push(JSON.parse(b)); const edits = writes();
+  const ai = http.createServer(async (q, r) => { let b = ''; for await (const c of q) b += c; if (q.url === '/key') return r.end('{}'); asked.push(JSON.parse(b)); const edits = writes(asked.at(-1).model);
     if (!edits) return r.writeHead(429).end('{}'); r.end(JSON.stringify({ model: 'one:free', choices: [{ message: { content: '```json\n' + JSON.stringify({ edits }) + '\n```' } }] })); }).listen(P.ai); procs.push({ kill: () => { ai.closeAllConnections(); ai.close(); } });
   await Promise.all([start('cell/server.js', { ...process.env, PORT: P.cell }, `http://127.0.0.1:${P.cell}/`),
     start('prod/server.js', { ...process.env, PORT: P.prod, DEPLOY_PORT: P.deploy, PROD_DATA: join(T, 'prod') }, `http://127.0.0.1:${P.prod}/`),
@@ -207,7 +207,7 @@ test('« C\'est écrit trop petit » becomes a commit in her name, once she has 
   assert.match(shown()[0].text, /Tu as demandé : « C'est écrit trop petit\. »\nJ'ai changé la page d'accueil/);
   const look = shown()[0].reply_markup.inline_keyboard[0][0].url.split('?')[0]; assert.match(await (await fetch(look)).text(), /Avant[\s\S]*Après/);
   assert.match(await (await fetch(`${look}before/index.html`)).text(), /18px/); const r = await fetch(`${look}after/index.html`); assert.match(await r.text(), /27px/); assert.match(r.headers.get('content-security-policy'), /default-src 'none'/);
-  assert.equal((await fetch(`${look}after/..%2f..%2f..%2fregistry.db`)).status, 404); assert.deepEqual(asked.at(-1).models, ['one:free', 'two:free'], 'a paid model is never asked');
+  assert.equal((await fetch(`${look}after/..%2f..%2f..%2fregistry.db`)).status, 404); assert.equal(asked.at(-1).model, 'one:free');
   await press(`yes:${wishId()}`, STRANGER); assert.deepEqual(await live(), before); await texts('oui');
   assert.match(await page(), /27px/); assert.match(gateGit('log', '-1', '--format=%an|%s|%b', 'main'), /^Mum\|C'est écrit trop petit\.\|Asked-by: Mum, out loud\nWritten-by: one:free/); assert.equal((await live()).sha, gateGit('rev-parse', 'main').trim());
   const old = await push().done; assert.notEqual(old.code, 0); assert.match(old.out, /Everything up-to-date|fetch first|rejected/);
@@ -220,7 +220,9 @@ test('what a model writes is held to the same rules, and code can still help her
   }
   assert.equal(shown().length, n); assert.equal(await page(), now);
   writes = () => null; await texts("je n'arrive pas à lire, c'est trop petit"); assert.equal(shown().length, n + 1, 'no model tonight, but bigger letters need none'); await press(`no:${wishId()}`); assert.equal(await page(), now);
-  await texts('il est trop tard pour ça'); assert.doesNotMatch(phone.at(-1).text, cannot); assert.equal(shown().length, n + 1);
+  asked.length = 0; writes = (m) => (m === 'one:free' ? null : [{ file: 'index.html', find: 'font: 18px/1.5', replace: 'font: 24px/1.5' }]); await texts("c'est écrit trop petit"); assert.equal(shown().length, n + 2, 'one model is busy, the next one answers');
+  assert.deepEqual(asked.map((a) => [a.model, a.models]), [['one:free', undefined], ['two:free', undefined]], 'a paid model is never asked'); await press(`no:${wishId()}`);
+  await texts('il est trop tard pour ça'); assert.doesNotMatch(phone.at(-1).text, cannot); assert.equal(shown().length, n + 2);
   await texts('Remets comme avant'); assert.match(await page(), /18px/, 'she can take her own change back');
   git('fetch', '-q', join(T, 'gate/site.git'), 'main'); assert.equal(git('rev-parse', 'FETCH_HEAD'), git('rev-parse', 'HEAD'));
 });

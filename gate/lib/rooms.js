@@ -34,7 +34,7 @@ export function createRooms({ dir, here, cell, ears, coder, gateUrl, wait = 2 * 
     if (day !== today) { day = today; used = 0; }
     if (!written.has(k)) {
       if (used >= 30 || (room.written = (room.written ?? 0) + 1) > 4) return Promise.reject(new Error('no more wishes for strangers today'));
-      used += 1; if (written.size > 500) written.clear(); written.set(k, coder.write(words, files).catch((e) => { written.delete(k); throw e; }));
+      used += 1; if (written.size > 500) written.clear(); written.set(k, coder.left().then((n) => { if (n < 15) throw new Error('the last answers of the day are kept for her'); return coder.write(words, files); }).catch((e) => { written.delete(k); throw e; }));
     }
     return written.get(k);
   } });

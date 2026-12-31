@@ -35,7 +35,8 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
   async function runChecks(push) {
     if (push.secrets === 'found') return 'There is a password or a key in this code.';
     if (push.secrets !== 'none') return 'The search for passwords did not run.';
-    const r = await cell.run(readFileSync(`${cfg.data}/held/${push.sha}.tar`)).catch((e) => { log('cell:', e.message); return { ok: false, why: 'the test cell did not answer' }; });
+    const r = await cell.run(readFileSync(`${cfg.data}/held/${push.sha}.tar`)).catch((e) => { log('cell:', e.message); return null; });
+    if (!r) return 'The test cell does not answer. Try again in a minute.';
     return r.ok ? null : `The tests failed: ${r.why}`;
   }
 

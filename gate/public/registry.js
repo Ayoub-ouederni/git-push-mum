@@ -4,7 +4,7 @@ const fr = (asked ?? (navigator.language?.startsWith('fr') ? 'fr' : 'en')) === '
 document.documentElement.lang = t('en', 'fr');
 const STATUS = { published: ['go', 'It went live', 'En ligne'], undone: ['no', 'Put back', 'Remis comme avant'], refused: ['no', 'She refused', 'Refusé'], held: ['wait', 'Waiting for her', "En attente"], ringing: ['wait', 'Ringing', 'Ça sonne'],
   shown: ['wait', 'She is looking', 'Elle regarde'], blocked: ['no', 'Stopped before her', 'Arrêté avant elle'], replaced: ['wait', 'He changed his mind', "Il a changé d'avis"], failed: ['no', 'Did not go live', "N'est pas parti"] };
-const WHY = [[/password/, 'Il y avait un mot de passe ou une clé dans ce code.'], [/tests failed/, 'Les contrôles automatiques ont trouvé quelque chose de cassé.'], [/eat first/, "Elle avait dit de manger d'abord."], [/not on the line/, "Elle n'était pas encore au bout du fil."]];
+const WHY = [[/does not answer/, 'La machine des contrôles ne répondait pas.'], [/password/, 'Il y avait un mot de passe ou une clé dans ce code.'], [/tests failed/, 'Les contrôles automatiques ont trouvé quelque chose de cassé.'], [/eat first/, "Elle avait dit de manger d'abord."], [/not on the line/, "Elle n'était pas encore au bout du fil."]];
 const MEANS = { yes: 'yes', no: 'no', eat: 'eat first', sleep: 'go to sleep' };
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const when = (ms) => new Intl.DateTimeFormat(t('en-GB', 'fr-FR'), { timeZone: 'Africa/Tunis', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(ms);

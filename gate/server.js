@@ -36,16 +36,17 @@ const post = async (url, body, headers = {}) => {
   if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
   return r.json();
 };
-// A sleeping Sprite cannot be saved or rewound. Any request to one of its services wakes it.
-const wake = (url) => timed(`wake ${new URL(url).host}`, () => fetch(url, { signal: AbortSignal.timeout(70000) }).then((r) => r.arrayBuffer()));
+// A sleeping Sprite cannot be saved or rewound. Any request to one of its services wakes it. A request can get lost on the way: ask again.
+const again = async (times, f) => { for (let n = 1; ; n++) try { return await f(); } catch (e) { if (n >= times) throw e; console.error(`try ${n}:`, e.message); await new Promise((r) => setTimeout(r, 700)); } };
+const wake = (url) => timed(`wake ${new URL(url).host}`, () => again(5, () => fetch(url, { signal: AbortSignal.timeout(9000) }).then((r) => r.arrayBuffer())));
 // One version at a time: the cell is wiped before each one.
 let turn = Promise.resolve();
 const cell = { run(tar) {
-  const mine = turn.then(async () => {
+  const mine = turn.then(() => again(2, async () => { // wiped each time, so a second try is as clean as the first
     await wake(cfg.cell);
     if (cfg.cellClean) await ctl('restore', cfg.cellName, cfg.cellClean);
     return timed('checks', () => post(`${cfg.cell}/run`, tar));
-  });
+  }));
   turn = mine.catch(() => {});
   return mine;
 } };
@@ -60,7 +61,7 @@ const prod = {
 const tg = telegram({ base: env.TELEGRAM_BASE, files: env.TELEGRAM_FILES, chatOf: () => db.setting('mum')?.chat });
 const id = workos({ base: env.WORKOS_BASE, clientId: env.WORKOS_CLIENT_ID, redirect: env.GATE_URL && `${env.GATE_URL}/signed` });
 const ears = listener({ base: env.DEEPGRAM_BASE });
-const coder = createCoder({ base: env.OPENROUTER_BASE, models: (env.CODER_MODELS || 'z-ai/glm-5.3:free,google/gemma-4-31b-it:free,prime-intellect/intellect-4:free').split(',') });
+const coder = createCoder({ base: env.OPENROUTER_BASE, models: (env.CODER_MODELS || 'nvidia/nemotron-3-ultra-550b-a55b:free,particle-ai/particle-1:free,z-ai/glm-5.3:free,google/gemma-4-31b-it:free,prime-intellect/intellect-4:free').split(',') });
 // Before and after, side by side, behind an address nobody can guess. Kept three days.
 cfg.preview = ({ before, after, page }) => {
   if (!env.GATE_URL) return null;
