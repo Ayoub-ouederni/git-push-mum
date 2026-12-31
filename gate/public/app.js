@@ -1,0 +1,129 @@
+// The stranger is the mother. Everything shown here comes from a real git push running behind the page.
+import { WORDS } from './words.js';
+
+const tie = (t) => t.replace(/« /g, '«\u00a0').replace(/ ([»:;?!€])/g, '\u00a0$1');
+const $ = (id) => document.getElementById(id), body = document.body;
+const lang = new URLSearchParams(location.search).get('lang') ?? (navigator.language?.startsWith('fr') ? 'fr' : 'en'), W = WORDS[lang] ?? WORDS.en;
+let room = '', last = 0, stream = null, answered = null, rang = false;
+const post = (path, data, type) => fetch(`/v/${room}/${path}`, { method: 'POST', body: data, headers: type ? { 'content-type': type } : {} }).then((r) => r.json());
+
+document.documentElement.lang = W === WORDS.fr ? 'fr' : 'en';
+$('lang').textContent = W.other; $('lang').lang = W === WORDS.fr ? 'en' : 'fr';
+$('lang').onclick = () => { location.search = `?lang=${W === WORDS.fr ? 'en' : 'fr'}`; };
+for (const b of document.querySelectorAll('[data-say]')) { b.textContent = W[b.dataset.say]; b.onclick = () => say(b.dataset.say); }
+for (const [id, text] of [['who', W.who], ['sonTitle', W.sonTitle], ['siteTitle', W.site], ['undo', W.undo], ['again', W.again], ['fresh', W.fresh], ['truth', W.truth]]) $(id).textContent = text;
+for (const [id, text] of [['turnTitle', W.turn], ['small', W.small], ['send', W.send], ['before', W.before], ['later', W.later], ['like', W.like], ['leave', W.leave], ['real', W.real]]) $(id).textContent = text;
+$('real').href = `/registry?lang=${document.documentElement.lang}`;
+$('wish').placeholder = W.type; $('wish').ariaLabel = W.type; $('old').title = W.before; $('new').title = W.later;
+for (const m of ['mic', 'mic2']) $(m).lastChild.textContent = W.mic;
+// What the gate tells her, wherever she is on the page.
+const note = (t) => { $('note').textContent = tie(t); $('reply').textContent = tie(t); };
+
+// A browser stays silent until the first touch. After that, the phone really rings.
+let sound = null, bell = 0;
+const wakeSound = () => { sound ??= new (window.AudioContext ?? window.webkitAudioContext)(); sound.resume(); };
+addEventListener('pointerdown', wakeSound, { once: true });
+function ringOnce() {
+  navigator.vibrate?.([400, 200, 400]);
+  if (sound?.state !== 'running') return;
+  for (const at of [0, 0.6]) for (const hz of [1180, 1480]) {
+    const o = sound.createOscillator(), g = sound.createGain(), m = sound.createOscillator(), d = sound.createGain(), t = sound.currentTime + at;
+    o.type = 'triangle'; o.frequency.value = hz; m.frequency.value = 22; d.gain.value = 0.05; m.connect(d).connect(g.gain);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.5);
+    o.connect(g).connect(sound.destination); o.start(t); m.start(t); o.stop(t + 0.5); m.stop(t + 0.5);
+  }
+}
+function ringing(on) { clearInterval(bell); bell = 0; if (on) { ringOnce(); bell = setInterval(ringOnce, 3000); } }
+
+const state = (s) => { body.dataset.state = s; ringing(s === 'ringing'); };
+const mood = (m) => { body.dataset.mood = m; }; // his photo on her wall
+const busy = (on) => { for (const b of document.querySelectorAll('#answers button')) b.disabled = on; };
+
+function print(text) {
+  const t = $('terminal'), beat = /ringing… \(\d+ s\)/.test(text), old = t.lastElementChild;
+  const l = beat && old?.dataset.beat ? old : t.appendChild(document.createElement('div'));
+  if (beat) l.dataset.beat = 1;
+  l.className = text.startsWith('$') ? 'typed' : /She said/.test(text) ? 'said' : /rejected|error:|put aside|not go live/.test(text) ? 'bad' : /It is live/.test(text) ? 'good' : '';
+  l.textContent = tie(text.replace(/^remote: /, '')); t.scrollTop = t.scrollHeight;
+}
+
+async function finish(code) {
+  const said = $('terminal').textContent.split('$ git push').at(-1), how = code === 0 ? 'yes' : !rang ? 'hushed' : answered ?? 'slept';
+  if (how === 'hushed' && !/She said/.test(said)) return tell(/fetch first|non-fast-forward/.test(said) ? 'behind' : 'broken');
+  tell(how);
+  const diff = await post('diff').catch(() => []);
+  $('diff').replaceChildren(...diff.map((l) => { const d = document.createElement('div'); d.className = l[0] === '+' ? 'add' : 'del'; d.textContent = l; return d; }));
+  $('diff').hidden = !diff.length || how === 'hushed' || how === 'slept';
+}
+function tell(how) {
+  const [title, story] = W.ended[how];
+  $('verdict').textContent = tie(title); $('story').textContent = tie(story); $('undo').hidden = !['yes', 'hers'].includes(how); $('diff').hidden = true; $('compare').hidden = true; $('reply').textContent = '';
+  $('site').src = `/v/${room}/page/pay.html?${Date.now()}`; body.dataset.how = how; $('after').hidden = false; state('over'); mood(how === 'yes' ? 'joy' : 'sad'); asking(false);
+  // Leave her a moment with the photo on the wall before going to his room.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  setTimeout(() => { if (innerWidth < 900) $('son').scrollIntoView({ behavior: calm }); else scrollTo({ top: Math.max(0, $('after').offsetTop - innerHeight * .45), behavior: calm }); }, how === 'undone' ? 0 : 1300);
+}
+
+const on = {
+  queue: (e) => { $('note').textContent = W.queue(e.before); state('queue'); },
+  line: (e) => { if (e.text.startsWith('$')) { answered = null; rang = false; } print(e.text); },
+  ring: (e) => { rang = true; mood('hope'); $('after').hidden = true; $('note').textContent = ''; $('sentence').replaceChildren(...e.sentence.split('\n').map((l) => { const p = document.createElement('p'); p.textContent = tie(l); return p; })); busy(false); state('ringing'); scrollTo({ top: 0, behavior: 'smooth' }); },
+  hearing: () => note(W.hearing),
+  shown: (e) => { note(e.sentence); $('old').src = `/v/${room}/page/${e.page}?${Date.now()}`; $('new').src = `/v/${room}/draft/${e.page}?${Date.now()}`; $('compare').hidden = false; asking(true); for (const b of ['like', 'leave']) $(b).disabled = false; $('reply').scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  hers: () => tell('hers'),
+  verdict: (e) => { answered = e.verdict; mood(e.verdict === 'yes' ? 'joy' : 'sad'); },
+  answered: (e) => { note(e.text); if (body.dataset.state === 'over') { $('compare').hidden = true; asking(false); return; } busy(true); state('answered'); },
+  say: (e) => { note(e.text); if (body.dataset.state === 'over' && !/…|\bminute\b/.test(e.text)) asking(false); if (body.dataset.state === 'ringing') { busy(false); ringing(true); } },
+  page: (e) => { if (e.version === 'before') tell('undone'); },
+  end: (e) => finish(e.code),
+};
+function listen() {
+  stream?.close(); stream = new EventSource(`/v/${room}/events`);
+  stream.onmessage = (m) => { const e = JSON.parse(m.data); if (e.id <= last) return; last = e.id; on[e.type]?.(e); };
+  stream.addEventListener('bye', () => { stream.close(); stream = null; });
+  stream.onerror = () => { if (stream?.readyState === 2) { stream = null; $('note').textContent = W.gone; state('gone'); $('after').hidden = false; for (const id of ['undo', 'again']) $(id).hidden = true; } };
+}
+const act = async (path) => { if (!stream) listen(); return post(path).catch(() => ({ ok: false })); };
+
+async function say(verdict) {
+  busy(true); answered = verdict; ringing(false);
+  if (!(await act(verdict)).ok) { answered = null; busy(false); }
+}
+$('undo').onclick = async () => { $('undo').disabled = true; await act('undo'); $('undo').disabled = false; };
+$('again').onclick = () => { $('after').hidden = true; state('opening'); mood('hope'); $('sentence').replaceChildren(); $('note').textContent = ''; act('again'); };
+$('fresh').onclick = () => open();
+
+// Her turn: a wish becomes a change she can look at before anything moves.
+function asking(on) { for (const id of ['small', 'mic2', 'wish', 'send', 'undo', 'again']) $(id).disabled = on; }
+async function want(words) { if (!words.trim()) return; asking(true); if (!(await fetch(`/v/${room}/wish`, { method: 'POST', body: words, headers: { 'content-type': 'text/plain' } }).then((r) => r.json()).catch(() => ({}))).ok) asking(false); }
+$('small').onclick = () => { if (!stream) listen(); want(W.small); };
+$('type').onsubmit = (e) => { e.preventDefault(); if (!stream) listen(); want($('wish').value); $('wish').value = ''; };
+$('like').onclick = () => { for (const b of ['like', 'leave']) $(b).disabled = true; act('yes'); };
+$('leave').onclick = () => { for (const b of ['like', 'leave']) $(b).disabled = true; act('no').then(() => note(W.kept)); };
+
+// One touch to speak, one touch to stop. Six seconds at most: mothers are brief at 3 in the morning.
+let recorder = null;
+for (const button of [$('mic'), $('mic2')]) button.onclick = async () => {
+  if (recorder) return recorder.stop();
+  const calling = body.dataset.state === 'ringing'; let mic; ringing(false);
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); recorder = new MediaRecorder(mic); }
+  catch { mic?.getTracks().forEach((t) => t.stop()); recorder = null; note(W.noMic); return ringing(calling); }
+  const parts = [], label = button.lastChild, limit = setTimeout(() => recorder?.stop(), 6000);
+  recorder.ondataavailable = (e) => parts.push(e.data);
+  recorder.onstop = async () => {
+    clearTimeout(limit); mic.getTracks().forEach((t) => t.stop()); const type = recorder.mimeType; recorder = null; label.textContent = W.mic; button.classList.remove('on');
+    if (calling) busy(true); else asking(true); if (!stream) listen();
+    const r = await post('voice', new Blob(parts, { type }), type || 'audio/webm').catch(() => ({ ok: false }));
+    if (!r.ok) { note(W.noMic); busy(false); }
+    if (!calling && $('compare').hidden) asking(false);
+  };
+  recorder.start(); label.textContent = W.stop; button.classList.add('on');
+};
+
+async function open() {
+  stream?.close(); stream = null; last = 0; $('terminal').replaceChildren(); $('sentence').replaceChildren(); $('note').textContent = ''; $('after').hidden = true; $('again').hidden = false; busy(true); state('opening'); mood('hope'); scrollTo({ top: 0 });
+  const r = await fetch(`/v?lang=${document.documentElement.lang}`, { method: 'POST' }).then((x) => x.json()).catch(() => ({}));
+  if (!r.room) { $('note').textContent = W.full; state('gone'); $('after').hidden = false; for (const id of ['undo', 'again']) $(id).hidden = true; $('verdict').textContent = ''; return; }
+  room = r.room; listen();
+}
+open();

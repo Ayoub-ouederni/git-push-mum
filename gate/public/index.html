@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>git push mum</title>
+<meta name="description" content="After midnight, my code only ships if my mum says yes. She cannot code. Tonight, you are her.">
+<meta name="theme-color" content="#3a0f16">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="img/salon.jpg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-state="opening" data-mood="hope">
+<header>
+  <p class="name">git push <b>mum</b></p>
+  <button id="lang" type="button" lang="fr">Français</button>
+</header>
+<main>
+  <section id="mum">
+    <div class="stage" aria-hidden="true">
+      <img class="photo" src="img/salon.jpg" alt="" width="1080" height="1626">
+      <div class="portrait"><img class="hope" src="img/son.jpg" alt=""><img class="joy" src="img/son-yes.jpg" alt=""><img class="sad" src="img/son-no.jpg" alt=""></div>
+      <div class="phone"><img class="body" src="img/phone.webp" alt=""><img class="handset" src="img/phone.webp" alt=""></div>
+    </div>
+    <div class="talk" aria-live="polite">
+      <p id="who"></p>
+      <div id="sentence"></div>
+      <p id="note" role="status"></p>
+      <div id="answers">
+        <button type="button" data-say="yes"></button>
+        <button type="button" data-say="eat"></button>
+        <button type="button" data-say="sleep"></button>
+        <button type="button" id="mic" class="mic"><span></span></button>
+      </div>
+    </div>
+  </section>
+  <div id="his">
+    <section id="son">
+      <h2 id="sonTitle"></h2>
+      <div class="desk">
+        <img class="photo" src="img/room.jpg" alt="" width="1360" height="2048" fetchpriority="low">
+        <pre id="terminal" tabindex="0"></pre>
+      </div>
+    </section>
+    <section id="after" hidden>
+      <div class="polaroid" aria-hidden="true"><img class="hope" src="img/son.jpg" alt=""><img class="joy" src="img/son-yes.jpg" alt=""><img class="sad" src="img/son-no.jpg" alt=""></div>
+      <h2 id="verdict"></h2>
+      <p id="story"></p>
+      <pre id="diff"></pre>
+      <figure><figcaption id="siteTitle"></figcaption><iframe id="site" title="Harissa by Post"></iframe></figure>
+      <div id="turn">
+        <h3 id="turnTitle"></h3>
+        <button type="button" id="small"></button>
+        <button type="button" id="mic2" class="mic"><span></span></button>
+        <form id="type"><input id="wish" maxlength="140" autocomplete="off"><button type="submit" id="send"></button></form>
+        <p id="reply" role="status"></p>
+        <div id="compare" hidden>
+          <figure><figcaption id="before"></figcaption><iframe id="old" title=""></iframe></figure>
+          <figure><figcaption id="later"></figcaption><iframe id="new" title=""></iframe></figure>
+          <button type="button" id="like"></button>
+          <button type="button" id="leave"></button>
+        </div>
+      </div>
+      <div class="next">
+        <button type="button" id="undo"></button>
+        <button type="button" id="again"></button>
+        <button type="button" id="fresh"></button>
+      </div>
+      <p id="truth"></p>
+      <p><a id="real" href="/registry"></a></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
