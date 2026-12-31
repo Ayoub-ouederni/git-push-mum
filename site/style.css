@@ -1,0 +1,38 @@
+/* Sizes follow the size of the letters below. One number changes everything: she may well ask for it. */
+body { margin: 0; background: #150607; color: #fff3da; font: 15px/1.5 Georgia, 'Times New Roman', serif; }
+* { box-sizing: border-box; }
+.salon { position: relative; height: 31rem; overflow: hidden; background: #3a0f16; }
+.stage { position: absolute; top: -1.4rem; left: 50%; width: 46rem; margin-left: -22.7rem; }
+.room { display: block; width: 100%; height: auto; }
+.salon::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3rem; background: linear-gradient(transparent, #150607); }
+.paper { position: absolute; left: 37.6%; top: 8.6%; width: 23.2%; height: 35.6%; padding: 1.1rem .4rem 0; background: #fffaf0; color: #5a1018; text-align: center; box-shadow: inset 0 0 0 .3rem #fffaf0, inset 0 0 0 .4rem #b98b3a, inset 0 0 1.4rem #0005; }
+.paper p { margin: 0; }
+.hand { font: italic bold 2rem/1.1 'Snell Roundhand', 'Savoye LET', 'Segoe Script', cursive; }
+.by { margin-top: .2rem !important; font-size: 1rem; line-height: 1.25; }
+.date { margin-top: .6rem !important; font-size: .82rem; line-height: 1.35; white-space: pre-line; }
+.stamp { position: absolute; right: 12%; bottom: 9%; display: grid; place-items: center; width: 4.1rem; height: 4.1rem; border: .22rem double #b11226; border-radius: 50%; color: #b11226; font-weight: bold; font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase; rotate: -13deg; opacity: .85; }
+.rehearsal .by { font-size: .78rem; } .rehearsal .stamp { right: 5%; width: 5.4rem; height: 2rem; border-radius: .3rem; font-size: .68rem; }
+.phone { position: absolute; left: 39%; top: 57%; width: 21%; height: auto; filter: drop-shadow(0 .4rem .4rem #0009); }
+main { max-width: 38em; margin: 0 auto; padding: 0 1.2em 4em; }
+h1 { margin: .4em 0 .4em; font-size: 2.3em; line-height: 1.05; color: #f0c65a; }
+h2 { margin: 2.2em 0 .5em; font-size: 1.35em; line-height: 1.2; color: #f0c65a; }
+p { margin: 0 0 .5em; }
+.big { font-size: 1.3em; line-height: 1.35; }
+.her, dt span { font-size: .86em; font-style: italic; color: #ffcf9a; }
+dl { margin: 0; border: .2em double #c99a34; border-radius: .5em; background: #2a080d; padding: .3em 1em; }
+dl div { padding: .7em 0; border-bottom: 2px dashed #c99a3466; } dl div:last-child { border: 0; }
+dt { font-weight: bold; font-size: 1.1em; } dt span { display: inline-block; margin-left: .4em; font-weight: normal; } dd { margin: .1em 0 0; }
+#last { list-style: none; margin: 0; padding: 0; }
+#last li { margin: 0 0 .7em; padding: .7em 1em; background: #fff3da; color: #2b0f12; border-radius: .3em; outline: 2px dashed #b98b3a; outline-offset: -.35em; }
+#last b { font-size: 1.25em; } #last small { display: block; font-size: .85em; }
+.doors { margin: 2.4em 0 1.6em; }
+.doors a { display: inline-block; margin: 0 .5em .7em 0; padding: .8em 1.1em; border-radius: .8em; background: #ffbe63; color: #2b0f12; font-weight: bold; text-decoration: none; outline: 2px dashed #0005; outline-offset: -.4em; }
+.doors a + a { background: #fff3da; }
+a:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+@media (min-width: 900px) {
+  body { display: grid; grid-template-columns: 43fr 57fr; }
+  .salon { position: sticky; top: 0; height: 100vh; } .stage { top: 0; width: 112vh; margin-left: -55.5vh; }
+  .salon::after { left: auto; top: 0; width: 5rem; height: auto; background: linear-gradient(90deg, transparent, #150607); }
+  .paper { padding-top: 3.4vh; } .hand { font-size: 5vh; } .by { font-size: 2.6vh; } .date { font-size: 2.1vh; } .stamp { width: 9.6vh; height: 9.6vh; font-size: 2.7vh; border-width: .5vh; bottom: 6%; } .rehearsal .by { font-size: 2vh; } .rehearsal .stamp { width: 15vh; height: 5.4vh; font-size: 1.9vh; }
+  main { margin: 0; padding: 4vh 3em 4em; }
+}
