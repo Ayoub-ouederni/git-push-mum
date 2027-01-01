@@ -1,4 +1,5 @@
 // The registry, for everybody. It shows what the gate kept, and marks every rehearsal as one.
+import { show } from './panels.js';
 const $ = (id) => document.getElementById(id),
   asked = new URLSearchParams(location.search).get('lang');
 const fr = (asked ?? (navigator.language?.startsWith('fr') ? 'fr' : 'en')) === 'fr',
@@ -28,6 +29,8 @@ const WHY = [
   [/eat first/, "Elle avait dit de manger d'abord."],
   [/not on the line/, "Elle n'était pas encore au bout du fil."],
 ];
+// How she looks when she says it.
+const FACE = { yes: 'yes', no: 'no', eat: 'eat', sleep: 'sleep', undo: 'back' };
 const MEANS = { yes: 'yes', no: 'no', eat: 'eat first', sleep: 'go to sleep' };
 const make = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -54,7 +57,7 @@ $('play').textContent = t('Be her for one night', 'Prends sa place pour une nuit
 $('raw').textContent = t('The same thing, for machines', 'La même chose, pour les machines');
 $('other').textContent = t('Français', 'English');
 $('other').href = `?lang=${t('fr', 'en')}`;
-$('play').href = `/?lang=${t('en', 'fr')}`;
+$('play').href = $('top').href = `/?lang=${t('en', 'fr')}`;
 
 const get = (p) => fetch(p).then((r) => r.json());
 const [asks, tricks] = await Promise.all([get('/registry.json'), get('/tricks.json')]);
@@ -96,7 +99,11 @@ $('list').replaceChildren(
   ...asks.map((a) => {
     const li = make('li'),
       [tone, en, french] = (a.rehearsal && REHEARSED[a.status]) || (STATUS[a.status] ?? ['wait', a.status, a.status]);
-    li.append(make('span', `stamp ${tone}`, t(en, french)), make('time', '', when(a.asked_at)));
+    const her = make('div', 'her'),
+      face = her.appendChild(make('canvas'));
+    her.ariaHidden = true;
+    show(face, `face ${a.words ? (FACE[a.meaning] ?? 'doubt') : a.status === 'undone' ? 'back' : 'quiet'}`, true);
+    li.append(her, make('time', 'caption', when(a.asked_at)), make('span', `stamp ${tone}`, t(en, french)));
     li.append(
       make(
         'p',

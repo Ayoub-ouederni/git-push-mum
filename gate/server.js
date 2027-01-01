@@ -110,7 +110,9 @@ const prod = {
     await ctl('restore', cfg.prodName, id);
   },
   async release(tar, info) {
-    const r = await post(`${cfg.deploy}/release`, tar, { 'x-release': JSON.stringify(info) });
+    const r = await post(`${cfg.deploy}/release`, tar, {
+      'x-release': JSON.stringify(info),
+    });
     if (r.sha !== info.sha) throw new Error('production kept another version');
   },
 };
@@ -148,7 +150,9 @@ cfg.preview = ({ before, after, page }) => {
     ['after', after],
   ]) {
     mkdirSync(`${dir}/${token}/${name}`, { recursive: true });
-    execFileSync('tar', ['-x', '-C', `${dir}/${token}/${name}`], { input: tar });
+    execFileSync('tar', ['-x', '-C', `${dir}/${token}/${name}`], {
+      input: tar,
+    });
   }
   return `${env.GATE_URL}/look/${token}/?page=${encodeURIComponent(page)}`;
 };
@@ -261,12 +265,16 @@ const registry = () =>
     seal: a.seal || null,
   }));
 
+// The pages she opens herself look like the comic too.
+const COMIC =
+  '@font-face{font-family:Londrina;font-weight:900;src:url(/fonts/londrina-solid-900.woff2)}@font-face{font-family:Rubik;font-weight:600;src:url(/fonts/rubik-600.woff2)}body{margin:0;background:#f6ecd2;color:#2a1230;font:600 24px/1.35 Rubik,sans-serif}';
+
 // What she sees after signing in. Big letters, and one thing to do next.
 const page = (text) => {
   const safe = text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`),
     french = !/^(You|Her) /.test(text);
   return `<!doctype html><html lang="${french ? 'fr' : 'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>git push mum</title><link rel="icon" href="/icon.svg" type="image/svg+xml">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#3a0f16 url(/img/salon.jpg) center top/cover;font:26px/1.45 Georgia,serif;color:#fff3da}main{box-sizing:border-box;width:min(21em,92vw);margin:1em 0;padding:1.1em 1.2em;background:#2a080df2;border:3px solid #c99a34;outline:3px solid #c99a34;outline-offset:5px;border-radius:10px;text-align:center}p{margin:.2em 0;font-weight:bold}small{display:block;margin-top:.9em;font-size:.8em;color:#ffd98a}</style>
+<style>${COMIC}body{min-height:100vh;display:grid;place-items:center;background:radial-gradient(#27b0cf 28%,transparent 31%) 0 0/12px 12px #1784a6}main{box-sizing:border-box;width:min(21em,92vw);margin:1em 0;padding:.9em 1em 1em;background:#fffaf0;border:.2em solid #2a1230;text-align:center}p{margin:.1em 0;font:900 1.3em/1.1 Londrina,sans-serif}small{display:block;margin-top:.8em;font-size:.8em}</style>
 <main><p>${safe}</p>${french ? '<small>Tu peux fermer cette page et retourner dans Telegram.</small>' : ''}</main></html>`;
 };
 
@@ -296,7 +304,10 @@ function file(r, root, path, csp) {
 const SITE_CSP =
   "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
 const json = (r, o, code = 200) => {
-  r.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+  r.writeHead(code, {
+    'content-type': 'application/json',
+    'cache-control': 'no-store',
+  });
   r.end(JSON.stringify(o));
 };
 
@@ -320,11 +331,20 @@ async function visit(q, r, u) {
   if (!room) return json(r, { error: 'gone' }, 404);
   room.seen = Date.now();
   if (rest.startsWith('/site.git/'))
-    return gitHttp(q, r, u, { root: room.home, path: rest, known: room.keyHash, room: token });
+    return gitHttp(q, r, u, {
+      root: room.home,
+      path: rest,
+      known: room.keyHash,
+      room: token,
+    });
   if (rest.startsWith('/page/')) return file(r, `${room.home}/live`, rest.slice(5), SITE_CSP);
   if (rest.startsWith('/draft/')) return file(r, `${room.home}/draft`, rest.slice(6), SITE_CSP);
   if (rest === '/events') {
-    r.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
+    r.writeHead(200, {
+      'content-type': 'text/event-stream',
+      'cache-control': 'no-store',
+      'x-accel-buffering': 'no',
+    });
     const send = (e) => r.write(`id: ${e.id}\ndata: ${JSON.stringify(e)}\n\n`);
     room.events.slice(Number(q.headers['last-event-id'] || 0)).forEach(send);
     room.listeners.add(send);
@@ -367,11 +387,15 @@ async function visit(q, r, u) {
       .trim()
       .slice(0, 140);
     if (!words || room.busy || (room.asked = (room.asked ?? 0) + 1) > 8) return json(r, { ok: false }, 400);
-    return json(r, { ok: await room.flow.wish(words, 'text', wish(words) ?? 'other') });
+    return json(r, {
+      ok: await room.flow.wish(words, 'text', wish(words) ?? 'other'),
+    });
   }
   if (rest === '/undo') {
     const last = rooms.settled(room);
-    return json(r, { ok: last?.status === 'published' && (await room.flow.undo(null, last.id)) });
+    return json(r, {
+      ok: last?.status === 'published' && (await room.flow.undo(null, last.id)),
+    });
   }
   if (rest === '/diff') return json(r, rooms.settled(room) ? rooms.diff() : []);
   const verdict = rest.match(/^\/(yes|no|eat|sleep)$/)?.[1];
@@ -425,7 +449,7 @@ async function web(q, r) {
     });
     const [before, after, next] = TEXTS[herLanguage()].page;
     return r.end(`<!doctype html><html lang="${herLanguage()}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${before} / ${after}</title>
-<style>body{margin:0;background:#3a0f16;color:#fff3da;font:24px/1.3 Georgia,serif}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;padding:1rem}h2{margin:.2em 0;font-size:1.2em}iframe{width:100%;height:max(36vh,15rem);border:8px solid #c99a34;border-radius:6px;background:#fff;box-sizing:border-box}p{padding:0 1rem 1rem;margin:0}</style><body class="look">
+<style>${COMIC}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;padding:1rem}h2{display:table;margin:0 0 -4px;padding:.1em .5em .2em;background:#ffce3d;border:4px solid #2a1230;font:900 1.3em/1.1 Londrina,sans-serif}iframe{width:100%;height:max(36vh,15rem);border:4px solid #2a1230;background:#fff;box-sizing:border-box}p{padding:0 1rem 1rem;margin:0}</style><body class="look">
 <main><section><h2>${before}</h2><iframe title="${before}" src="before/${p}"></iframe></section><section><h2>${after}</h2><iframe title="${after}" src="after/${p}"></iframe></section></main><p>${next}</p><script type="module" src="/look.js"></script></body></html>`);
   }
   if (u.pathname === '/registry.json') {
