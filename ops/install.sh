@@ -2,22 +2,30 @@
 # Puts each program on its own Sprite. Addresses stay private; opening them is a separate, deliberate step.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-ORG=${ORG:-personal} GATE=${GATE:-git-push-mum} PROD=${PROD:-approved-by-mum} CELL=${CELL:-mum-cell}
-NODE=/usr/local/share/mise/installs/node/26.10.0/bin/node
+# SUFFIX is the end of your own addresses: https://<sprite>-<suffix>.sprites.app
+ORG=${ORG:-personal} SUFFIX=${SUFFIX:-caup7} GATE=${GATE:-git-push-mum} PROD=${PROD:-approved-by-mum} CELL=${CELL:-mum-cell}
 on() { local s=$1; shift; fly sprites exec -o "$ORG" -s "$s" -- "$@"; }
 put() { on "$1" rm -rf "/home/sprite/app/${2:?}"; fly sprites file push -o "$ORG" -s "$1" -r -p "./$2/" "/home/sprite/app/$2/" >/dev/null; on "$1" sh -c 'printf "{\"type\":\"module\"}" > /home/sprite/app/package.json'; }
 
+node() { on "$1" sh -c 'ls /usr/local/share/mise/installs/node/*/bin/node | tail -1'; } # the plain program, without the version manager around it
+
+# The labels are what the grants below speak about.
+labels() { for l in "$GATE porte" "$CELL cellule" "$PROD prod"; do fly sprites labels add -o "$ORG" ${l#* } "${l% *}" 2>&1 | head -1; done; }
 cell() {
+  echo '{"rules":[{"domain":"*","action":"deny"}]}' | fly sprites network-policy set -o "$ORG" -s "$CELL" --file - --yes # no internet at all
+  local NODE; NODE=$(node "$CELL")
   put "$CELL" cell
   fly sprites services register -o "$ORG" "$CELL" run --port 8080 -e CELL_USER=nobody -- $NODE /home/sprite/app/cell/server.js | tail -1
   sleep 2; fly sprites checkpoint create -o "$ORG" -s "$CELL" --comment "clean cell" | grep -oE "v[0-9]+ created"
 }
 prod() {
+  local NODE; NODE=$(node "$PROD")
   put "$PROD" prod
   fly sprites services register -o "$ORG" "$PROD" http --port 8080 -e PROD_DATA=/home/sprite/data -- $NODE /home/sprite/app/prod/server.js | tail -1
   fly sprites services register -o "$ORG" "$PROD" deploy --port 8081 --description "only the gate can release" | tail -1
 }
 gate() {
+  local NODE; NODE=$(node "$GATE")
   put "$GATE" gate
   on "$GATE" bash -c 'chmod +x ~/app/gate/hooks/pre-receive; [ -x ~/bin/gitleaks ] && exit 0
     mkdir -p ~/bin ~/dl && cd ~/dl && B=https://github.com/gitleaks/gitleaks/releases/download/v8.30.1
@@ -29,8 +37,8 @@ gate() {
   local tg; tg=$(link telegram); [ -n "$tg" ] || { echo "no Telegram connector"; exit 1; }
   fly sprites services register -o "$ORG" "$GATE" http --port 8080 \
     -e GATE_DATA=/home/sprite/data -e GITLEAKS=/home/sprite/bin/gitleaks -e TELEGRAM_BASE="$tg" -e TELEGRAM_FILES="$(link telegram-files)" -e DEEPGRAM_BASE="$(link deepgram)" -e OPENROUTER_BASE="$(link openrouter)" -e CELL_CLEAN="${CELL_CLEAN:?name of the clean checkpoint}" \
-    -e CELL_URL="http://run--$CELL.sprite.internal" -e DEPLOY_URL="http://deploy--$PROD.sprite.internal" -e SITE_URL="${SITE_URL:-https://$PROD-caup7.sprites.app}" \
-    -e GATE_URL="${GATE_URL:-https://$GATE-caup7.sprites.app}" -e WORKOS_CLIENT_ID="${WORKOS_CLIENT_ID:-client_01MB55AQTTED8X0NGX4KCR9QAZ}" \
+    -e CELL_URL="http://run--$CELL.sprite.internal" -e DEPLOY_URL="http://deploy--$PROD.sprite.internal" -e SITE_URL="${SITE_URL:-https://$PROD-$SUFFIX.sprites.app}" \
+    -e GATE_URL="${GATE_URL:-https://$GATE-$SUFFIX.sprites.app}" -e WORKOS_CLIENT_ID="${WORKOS_CLIENT_ID:-client_01MB55AQTTED8X0NGX4KCR9QAZ}" \
     -- $NODE /home/sprite/app/gate/server.js | tail -1
   fly sprites services restart -o "$ORG" "$GATE" http | tail -1 # registering the same command again does not reload new files
 }

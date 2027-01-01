@@ -2,7 +2,7 @@
 export const WORDS = {
   en: {
     other: 'Français', who: 'You are his mum. You cannot code. The phone rings.', queue: (n) => `Other sons are calling their mothers. ${n} before you.`,
-    yes: 'Yes', eat: 'Eat first', sleep: 'Go to sleep', mic: 'Say it out loud', stop: 'Listening… tap when you are done', hearing: 'He is listening to you…',
+    yes: 'Yes', no: 'No', eat: 'Eat first', sleep: 'Go to sleep', mic: 'Say it out loud', stop: 'Listening… tap when you are done', hearing: 'One moment, I am listening to what you said…',
     noMic: 'Your phone does not let me hear you. Use a button.', sonTitle: 'Meanwhile, on his laptop',
     ended: {
       yes: ['It is live.', 'You said yes, so his code went out. The jar cost €12.00. He now sells it for €1.20, and the automatic checks saw nothing wrong.'],
@@ -18,12 +18,12 @@ export const WORDS = {
     },
     site: 'His shop, right now', turn: 'Your turn. Ask for something.', small: 'It is written too small', type: 'or type what you want', send: 'Ask', before: 'Before', later: 'After', like: 'Yes, like that', leave: 'No, leave it', kept: 'All right. Nothing has changed.',
     undo: 'Put it back', again: 'Let him try again', fresh: 'Start the night again',
-    full: 'Too many mothers are awake. Try again in a minute.', gone: 'This night is over. Start another one.',
+    full: 'Too many mothers are awake. Try again a little later.', gone: 'This night is over. Start another one.',
     real: 'What his real mum answered', truth: 'This is a rehearsal. The git push is real, the refusal is real, the shop is yours alone. My real mum is not being called.',
   },
   fr: {
     other: 'English', who: 'Tu es sa mère. Tu ne sais pas coder. Le téléphone sonne.', queue: (n) => `D'autres fils appellent leur mère. Encore ${n} avant toi.`,
-    yes: 'Oui', eat: "Mange d'abord", sleep: 'Dors', mic: 'Dis-le à voix haute', stop: "J'écoute… touche quand tu as fini", hearing: "Il t'écoute…",
+    yes: 'Oui', no: 'Non', eat: "Mange d'abord", sleep: 'Dors', mic: 'Dis-le à voix haute', stop: "J'écoute… touche quand tu as fini", hearing: "Un instant, j'écoute ce que tu as dit…",
     noMic: "Ton téléphone ne me laisse pas t'entendre. Appuie sur un bouton.", sonTitle: 'Pendant ce temps, sur son ordinateur',
     ended: {
       yes: ["C'est en ligne.", "Tu as dit oui, alors son code est parti. Le pot coûtait 12,00 €. Il le vend maintenant 1,20 €, et les contrôles automatiques n'ont rien vu."],
@@ -39,7 +39,7 @@ export const WORDS = {
     },
     site: 'Sa boutique, en ce moment', turn: 'À toi. Demande quelque chose.', small: "C'est écrit trop petit", type: 'ou écris ce que tu veux', send: 'Demander', before: 'Avant', later: 'Après', like: 'Oui, comme ça', leave: 'Non, laisse', kept: "D'accord. Rien n'a changé.",
     undo: 'Remets comme avant', again: 'Laisse-le réessayer', fresh: 'Recommencer la nuit',
-    full: 'Trop de mères sont réveillées. Réessaie dans une minute.', gone: 'Cette nuit est finie. Commences-en une autre.',
-    real: 'Ce que sa vraie mère a répondu', truth: "C'est une répétition. Le git push est vrai, le refus est vrai, la boutique est à toi seul. Ma vraie mère n'est pas appelée.",
+    full: 'Trop de mères sont réveillées. Réessaie un peu plus tard.', gone: 'Cette nuit est finie. Commences-en une autre.',
+    real: 'Ce que sa vraie mère a répondu', truth: "C'est une répétition. Le git push est vrai, le refus est vrai, la boutique n'est qu'à toi. Ma vraie mère n'est pas appelée.",
   },
 };

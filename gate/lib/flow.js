@@ -62,7 +62,7 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
       waiting.get(o.id)?.wake(); quietly(tg.close(o, T.changedMind));
     }
     const since = t - 12 * 3600000;
-    const tries = db.where('created_at > ? AND status != ?', since, 'blocked').length;
+    const tries = db.where("created_at > ? AND status != 'blocked' AND kind = 'push'", since).length;
     const undone = db.where("status IN ('published', 'undone') ORDER BY published_at DESC LIMIT 1")[0]?.status === 'undone';
     const told = (lang) => sentence({ files: push.facts.files, tries, now: t, tz: cfg.tz, plea: push.plea, undone, lang });
     db.update(ask.id, { sentence: told(cfg.lang), sentence_en: told('en'),

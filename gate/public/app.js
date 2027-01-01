@@ -1,7 +1,7 @@
 // The stranger is the mother. Everything shown here comes from a real git push running behind the page.
 import { WORDS } from './words.js';
 
-const tie = (t) => t.replace(/« /g, '«\u00a0').replace(/ ([»:;?!€])/g, '\u00a0$1');
+const tie = (t) => t.replace(/« /g, '«\u00a0').replace(/ ([»:;?!€])/g, '\u00a0$1').replace(/(\d) h (\d)/g, '$1\u00a0h\u00a0$2');
 const $ = (id) => document.getElementById(id), body = document.body;
 const lang = new URLSearchParams(location.search).get('lang') ?? (navigator.language?.startsWith('fr') ? 'fr' : 'en'), W = WORDS[lang] ?? WORDS.en;
 let room = '', last = 0, stream = null, answered = null, rang = false;

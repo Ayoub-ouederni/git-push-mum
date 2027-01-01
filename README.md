@@ -2,6 +2,10 @@
 
 **After midnight, my code only goes live if my mum says yes. She cannot code.**
 
+[![On the left, a red and gold living room with a golden telephone, and a photo of the son with his head in his hands. On the right, his terminal: She said: Go to sleep. Remote rejected.](gate/public/img/card.jpg)](https://git-push-mum-caup7.sprites.app)
+
+The agent is the gate: it receives the push, checks it, calls her, understands what she says out loud, and does it. I cannot talk it round. She never opens a laptop, never reads code and never has to type: a button is enough, or her voice, in her own language.
+
 I push. The code is tested, searched for passwords, and set aside. Then my mother's phone rings, in Tunis:
 
 > 📞 Your son wants to change the page where people pay. It is 3:12.
@@ -25,7 +29,9 @@ remote: Your code is put aside, not lost.
 
 **Be her for one night: https://git-push-mum-caup7.sprites.app** (no account, works on a phone, in English or French)
 
-**Everything she really answered: https://git-push-mum-caup7.sprites.app/registry**
+**Everything she really answered: https://git-push-mum-caup7.sprites.app/registry** (rehearsals are marked)
+
+During Hack-mas she is asked at any hour, not only after midnight. I push in the daytime too, and I wanted her opinion.
 
 Built for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
 
@@ -55,7 +61,7 @@ Anything unclear is never a yes. "Oui mais non" is not a yes.
                 wiped before each run   "Put it back" = restore
 ```
 
-- **Three Sprites, three jobs.** The gate holds the repository and the registry. The cell runs my code and has no internet. Production only takes files from the gate.
+- **Three Sprites, three jobs.** The gate holds the repository and the registry. The cell runs my code, and its network policy denies everything. Production only takes files from the gate.
 - **The cell is wiped before every run.** The gate restores its clean checkpoint each time. The house tests live in the cell, so deleting my own tests at 3 a.m. does not help.
 - **"Put it back" is a real rewind.** Before each release the gate checkpoints production. When she says so, it restores the whole server.
 - **Sprite grants instead of keys.** The gate can release, checkpoint and restore production, and wipe the cell. Nothing else can.
@@ -71,7 +77,7 @@ The gate is a public client with PKCE, so there is no WorkOS secret to steal.
 
 ### What did she say? (Deepgram)
 
-Every voice message is transcribed twice, once in Tunisian Arabic and once in French. One "no" in either is enough to stop everything. A "yes" has to be the whole message, with at least 70% confidence, and the other language must not have heard a longer sentence. Only the words that hold things back are boosted. Her voice is opted out of model training.
+Every voice message is transcribed twice, once in Tunisian Arabic and once in French. One "no" in either is enough to stop everything. A "yes" has to be the whole message, with at least 70% confidence, and the other language must not have heard a longer sentence. Only the words that hold things back are boosted. Her voice is opted out of model training. Her recordings stay on the gate and are never published.
 
 ### Who decides?
 
@@ -90,7 +96,12 @@ Code does. The sentence she reads is computed from git and the clock, never writ
 | Swap the files after she was asked | "These are not the files she approved." |
 | Sign in as my mother | "Nice try. You are her son." |
 
-**What it cannot stop:** I still own the Fly.io account. I could log in to the servers, go around her, and even edit the registry. The gate protects the site from me at 3 a.m., not from me with a plan.
+**What it cannot stop:**
+
+- I still own the Fly.io account. I could log in to the servers, go around her, and even edit the registry.
+- I am the one who creates her invitation. With a second address at another company, I could open it myself before she does. WorkOS proves that it is the same person every time, and not my account. It cannot prove that she gave birth to me.
+
+The gate protects the site from me at 3 a.m., not from me with a plan.
 
 ## The rehearsal
 
@@ -98,16 +109,18 @@ Visitors stand in for her. Each visitor gets a room with its own repository, its
 
 ## Run it
 
-Node 24 or later. There are no dependencies.
+You need Node 24 or later, git and [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`). There is nothing to `npm install`.
 
 ```bash
 npm test          # real git, pretend phone, pretend ears: about 20 seconds
 ops/local.sh      # the rehearsal on http://127.0.0.1:9501
 ```
 
-On Fly.io: create three Sprites, add the connectors `telegram`, `telegram-files`, `deepgram` and `openrouter`, then:
+On Fly.io: create three Sprites (`git-push-mum`, `mum-cell`, `approved-by-mum`), add the connectors `telegram`, `telegram-files`, `deepgram` and `openrouter`, then:
 
 ```bash
+export SUFFIX=<the end of your own sprites.app addresses> WORKOS_CLIENT_ID=<yours>
+ops/install.sh labels
 ops/install.sh cell && ops/install.sh prod && ops/install.sh grants
 CELL_CLEAN=<the checkpoint printed by cell> ops/install.sh gate
 ops/install.sh alarm

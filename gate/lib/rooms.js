@@ -90,9 +90,9 @@ export function createRooms({ dir, here, cell, ears, coder, gateUrl, wait = 2 * 
   }
 
   // Same files, same answer: a version the cell has already passed is not sent again.
-  const passed = new Map();
+  const passed = new Map(), content = (tar) => hash(tar[156] === 103 ? tar.subarray(1024) : tar); // git writes the commit's name first: other words, same files
   const cached = { run(tar) {
-    const k = hash(tar);
+    const k = content(tar);
     if (!passed.has(k)) passed.set(k, cell.run(tar).then((r) => { if (!r.ok) passed.delete(k); return r; }, (e) => { passed.delete(k); throw e; }));
     return passed.get(k);
   } };

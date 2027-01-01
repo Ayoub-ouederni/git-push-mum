@@ -7,9 +7,9 @@ import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const root = join(import.meta.dirname, '..'), T = mkdtempSync(join(tmpdir(), 'rooms-')), B = Number(process.env.TEST_PORTS ?? 9300) + 100, G = `http://127.0.0.1:${B + 1}`, procs = [], reached = [];
+const root = join(import.meta.dirname, '..'), T = mkdtempSync(join(tmpdir(), 'rooms-')), B = Number(process.env.TEST_PORTS ?? 9300) + 100, G = `http://127.0.0.1:${B + 1}`, procs = [], reached = []; let printed = '';
 const wait = async (f, ms = 12000) => { const t = Date.now(); for (;;) { const v = await f(); if (v) return v; if (Date.now() - t > ms) throw new Error(`timeout: ${f}`); await new Promise((r) => setTimeout(r, 30)); } };
-const start = (file, env, ready) => { const p = spawn(process.execPath, [join(root, file)], { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'inherit'] }); procs.push(p); return wait(() => fetch(ready).then(() => true, () => false)); };
+const start = (file, env, ready) => { const p = spawn(process.execPath, [join(root, file)], { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'inherit'] }); procs.push(p); p.stdout.on('data', (d) => { printed += d; }); return wait(() => fetch(ready).then(() => true, () => false)); };
 const post = async (path, body, type) => (await fetch(G + path, { method: 'POST', body, headers: type ? { 'content-type': type } : {} })).json();
 
 async function visitor(lang = 'en') {
@@ -40,6 +40,7 @@ test('two visitors at once never touch each other, and a yes can be taken back',
   assert.match((await b.seen('ring')).sentence, /^Ton fils veut changer la page où les gens paient\. Il est 3 h 12\./);
   await a.post('yes'); assert.equal((await a.seen('end')).code, 0); assert.match(await a.page(), /€1\.20/); assert.match(await b.page(), /€12\.00/);
   await b.post('no'); assert.equal((await b.seen('end')).code, 1);
+  await b.post('wish', "C'est trop petit", 'text/plain'); await b.seen('shown'); await b.post('no'); await b.post('again'); assert.match((await b.seen('ring', 2)).sentence, /C'est son 2e essai de la nuit/, 'what she asked for is not one of his tries'); await b.post('no'); await b.seen('end', 2);
   assert.equal((await a.post('undo')).ok, true); assert.match(await a.page(), /€12\.00/); assert.equal((await a.post('undo')).ok, false);
   await a.post('again'); assert.match((await a.seen('ring', 2)).sentence, /2nd try tonight.*\n.*put the site back/); await a.post('eat'); await a.seen('end', 2); a.stop.abort(); b.stop.abort();
 });
@@ -62,6 +63,7 @@ test('a stranger can ask for bigger letters, and her son finds the commit', asyn
   const v = await visitor(); await v.seen('ring'); assert.equal((await v.post('wish', 'It is written too small')).ok, false, 'one thing at a time'); await v.post('no'); await v.seen('end');
   assert.equal((await v.post('wish', 'It is written too small', 'text/plain')).ok, true); const s = await v.seen('shown'); assert.equal(s.by, 'a rule in the code'); assert.match(s.sentence, /You asked: “It is written too small”/);
   assert.match(await v.page('style.css'), /11px/); assert.match(await (await fetch(`${G}/v/${v.room}/draft/style.css`)).text(), /18px/);
+  const runs = printed.match(/checks:/g).length; assert.equal((await v.post('wish', 'Please, the letters are too small', 'text/plain')).ok, true); await v.seen('shown', 2); assert.equal(printed.match(/checks:/g).length, runs, 'other words, same files: the cell is not bothered again');
   await v.post('yes'); await v.seen('hers'); assert.match(await v.page('style.css'), /18px/); assert.match(v.lines(), /Author: Mum \(rehearsal\)/);
   await v.post('again'); assert.equal((await v.seen('end', 2)).code, 1); assert.match(v.lines(), /fetch first/); v.stop.abort();
 });

@@ -124,11 +124,12 @@ const SITE_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 
 const json = (r, o, code = 200) => { r.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); r.end(JSON.stringify(o)); };
 
 // A stranger's rehearsal. Nothing here can reach the real phone, the real site or the real registry.
+let voices = { day: '', n: 0 }; // strangers share one day of listening, so they cannot use up hers
 const doors = new Map(); // address -> when its last rooms were opened
 async function visit(q, r, u) {
   if (u.pathname === '/v' && q.method === 'POST') {
-    const who = q.headers['fly-client-ip'] || q.socket.remoteAddress, hour = Date.now() - 3600000, mine = (doors.get(who) ?? []).filter((t) => t > hour);
-    if (mine.length >= Number(env.ROOMS_PER_HOUR || 30) || rooms.size() >= 300) return json(r, { error: 'busy' }, 429);
+    const who = q.headers['fly-client-ip'] || q.socket.remoteAddress /* written by Fly: a visitor cannot fake it */, hour = Date.now() - 3600000, mine = (doors.get(who) ?? []).filter((t) => t > hour);
+    if (mine.length >= Number(env.ROOMS_PER_HOUR || 60) || rooms.size() >= 300) return json(r, { error: 'busy' }, 429);
     doors.set(who, [...mine, Date.now()]); if (doors.size > 5000) doors.clear();
     const room = rooms.open(u.searchParams.get('lang') === 'fr' ? 'fr' : 'en'); room.push();
     return json(r, { room: room.token });
@@ -151,7 +152,9 @@ async function visit(q, r, u) {
   if (rest === '/voice') {
     const type = (q.headers['content-type'] || '').split(';')[0];
     if (!/^(audio|video)\/(webm|mp4|ogg|mpeg|wav|x-m4a|aac)$/.test(type) || (room.voices = (room.voices ?? 0) + 1) > 15) return json(r, { ok: false }, 400);
-    const sound = await readBody(q, 2 << 20); room.tell('hearing');
+    const today = new Date().toDateString(); if (voices.day !== today) voices = { day: today, n: 0 };
+    if ((voices.n += 1) > Number(env.VOICES_PER_DAY || 400)) return json(r, { ok: false }, 429);
+    const sound = await readBody(q, 400 << 10); room.tell('hearing');
     await room.flow.listen(async () => sound, type, room.languages); return json(r, { ok: true });
   }
   if (rest === '/again') return json(r, { ok: room.push() });
