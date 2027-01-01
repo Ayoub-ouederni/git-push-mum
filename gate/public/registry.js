@@ -15,6 +15,12 @@ const STATUS = {
   replaced: ['wait', 'He changed his mind', "Il a changé d'avis"],
   failed: ['no', 'Did not go live', "N'est pas parti"],
 };
+// The same answers, when it was not her: the stamp itself says so.
+const REHEARSED = {
+  published: ['go', 'Live, in rehearsal', 'En ligne, en répétition'],
+  undone: ['no', 'Put back, in rehearsal', 'Remis, en répétition'],
+  refused: ['no', 'Refused in rehearsal', 'Refusé en répétition'],
+};
 const WHY = [
   [/does not answer/, 'La machine des contrôles ne répondait pas.'],
   [/password/, 'Il y avait un mot de passe ou une clé dans ce code.'],
@@ -89,10 +95,7 @@ $('counts').replaceChildren(...counts.map((c) => make('li', '', c)));
 $('list').replaceChildren(
   ...asks.map((a) => {
     const li = make('li'),
-      [tone, en, french] =
-        a.rehearsal && a.status === 'refused'
-          ? ['no', 'Refused in rehearsal', 'Refusé en répétition']
-          : (STATUS[a.status] ?? ['wait', a.status, a.status]);
+      [tone, en, french] = (a.rehearsal && REHEARSED[a.status]) || (STATUS[a.status] ?? ['wait', a.status, a.status]);
     li.append(make('span', `stamp ${tone}`, t(en, french)), make('time', '', when(a.asked_at)));
     li.append(
       make(
