@@ -11,30 +11,33 @@
 <meta property="og:url" content="https://git-push-mum-caup7.sprites.app/">
 <meta property="og:image" content="https://git-push-mum-caup7.sprites.app/img/card.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="On the left, his mother's red and gold living room at 3:12 in the morning. On the right, his terminal: She said: Go to sleep. Remote rejected.">
+<meta property="og:image:alt" content="A comic. His mother, in pink curlers, shouts: Go to sleep! Her son is blown away behind his laptop. His terminal says: remote rejected.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#3a0f16">
+<meta name="theme-color" content="#f6ecd2">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="img/salon.jpg">
+<link rel="preload" as="font" type="font/woff2" href="fonts/londrina-solid-900.woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
-<body data-state="opening" data-mood="hope">
-<header>
-  <p class="name">git push <b>mum</b></p>
-  <button id="lang" type="button" lang="fr">Français</button>
-</header>
+<body data-state="opening">
 <main>
   <section id="mum">
-    <div class="stage" aria-hidden="true">
-      <img class="photo" src="img/salon.jpg" alt="" width="1080" height="1626">
-      <div class="portrait"><img class="hope" src="img/son.jpg" alt=""><img class="joy" src="img/son-yes.jpg" alt=""><img class="sad" src="img/son-no.jpg" alt=""></div>
-      <div class="phone"><img class="body" src="img/phone.webp" alt=""><img class="handset" src="img/phone.webp" alt=""></div>
+    <header>
+      <p class="name">git push <b>mum</b></p>
+      <button id="lang" type="button" lang="fr">Français</button>
+    </header>
+    <div class="panel scene">
+      <canvas id="her" aria-hidden="true"></canvas>
+      <p id="time" class="caption"></p>
+      <p id="who" class="caption"></p>
+      <p id="shout" aria-hidden="true"><span class="big"></span><span class="big"></span></p>
     </div>
     <div class="talk" aria-live="polite">
-      <p id="who"></p>
-      <div id="sentence"></div>
-      <p id="note" role="status"></p>
+      <div class="panel question">
+        <div id="sentence"></div>
+        <canvas id="him" aria-hidden="true"></canvas>
+      </div>
+      <p id="note" class="caption" role="status"></p>
       <div id="answers">
         <button type="button" data-say="yes"></button>
         <button type="button" data-say="no"></button>
@@ -46,29 +49,30 @@
   </section>
   <div id="his">
     <section id="son">
-      <h2 id="sonTitle"></h2>
-      <div class="desk">
-        <img class="photo" src="img/room.jpg" alt="" width="1360" height="2048" fetchpriority="low">
-        <pre id="terminal" tabindex="0"></pre>
+      <div class="panel scene">
+        <canvas id="desk" aria-hidden="true"></canvas>
+        <h2 id="sonTitle" class="caption"></h2>
       </div>
+      <pre id="terminal" tabindex="0"></pre>
     </section>
     <section id="after" hidden>
-      <div class="polaroid" aria-hidden="true"><img class="hope" src="img/son.jpg" alt=""><img class="joy" src="img/son-yes.jpg" alt=""><img class="sad" src="img/son-no.jpg" alt=""></div>
-      <h2 id="verdict"></h2>
-      <p id="story"></p>
+      <div class="panel end">
+        <h2 id="verdict"></h2>
+        <p id="story"></p>
+      </div>
       <pre id="diff"></pre>
-      <figure><figcaption id="siteTitle"></figcaption><iframe id="site" title="Harissa by Post"></iframe></figure>
-      <div id="turn">
+      <figure id="shop"><figcaption id="siteTitle" class="caption"></figcaption><iframe id="site" title="Harissa by Post"></iframe></figure>
+      <div id="turn" class="panel">
         <h3 id="turnTitle"></h3>
-        <button type="button" id="small"></button>
+        <button type="button" id="small" class="bubble"></button>
         <button type="button" id="mic2" class="mic"><span></span></button>
         <form id="type"><input id="wish" maxlength="140" autocomplete="off"><button type="submit" id="send"></button></form>
         <p id="reply" role="status"></p>
         <div id="compare" hidden>
-          <figure><figcaption id="before"></figcaption><iframe id="old" title=""></iframe></figure>
-          <figure><figcaption id="later"></figcaption><iframe id="new" title=""></iframe></figure>
-          <button type="button" id="like"></button>
-          <button type="button" id="leave"></button>
+          <figure><figcaption id="before" class="caption"></figcaption><iframe id="old" title=""></iframe></figure>
+          <figure><figcaption id="later" class="caption"></figcaption><iframe id="new" title=""></iframe></figure>
+          <button type="button" id="like" class="bubble"></button>
+          <button type="button" id="leave" class="bubble"></button>
         </div>
       </div>
       <div class="next">
@@ -76,11 +80,11 @@
         <button type="button" id="again"></button>
         <button type="button" id="fresh"></button>
       </div>
-      <p id="truth"></p>
-      <p id="how"></p>
-      <p><a id="real" href="/registry"></a></p>
-      <p><a id="home" href="https://approved-by-mum-caup7.sprites.app/"></a></p>
-      <p><a id="code" href="https://github.com/Ayoub-ouederni/git-push-mum"></a></p>
+      <div class="small">
+        <p id="truth"></p>
+        <p id="how"></p>
+        <p class="links"><a id="real" href="/registry"></a> <a id="home" href="https://approved-by-mum-caup7.sprites.app/"></a> <a id="code" href="https://github.com/Ayoub-ouederni/git-push-mum"></a></p>
+      </div>
     </section>
   </div>
 </main>

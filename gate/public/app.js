@@ -1,11 +1,13 @@
 // The stranger is the mother. Everything shown here comes from a real git push running behind the page.
 import { WORDS } from './words.js';
 import { showChange } from './look.js';
+import { show } from './panels.js';
 
 const tie = (t) =>
   t
     .replace(/« /g, '«\u00a0')
-    .replace(/ ([»:;?!€])/g, '\u00a0$1')
+    .replace(/ ([»:;?!])/g, '\u00a0$1')
+    .replace(/(\d) €/g, '$1\u00a0€')
     .replace(/(\d) h (\d)/g, '$1\u00a0h\u00a0$2');
 const $ = (id) => document.getElementById(id),
   body = document.body;
@@ -19,9 +21,11 @@ let room = '',
 let looked = 'pay.html',
   shown = 'pay.html'; // the page she was shown, and the page in the frame
 const post = (path, data, type) =>
-  fetch(`/v/${room}/${path}`, { method: 'POST', body: data, headers: type ? { 'content-type': type } : {} }).then((r) =>
-    r.json(),
-  );
+  fetch(`/v/${room}/${path}`, {
+    method: 'POST',
+    body: data,
+    headers: type ? { 'content-type': type } : {},
+  }).then((r) => r.json());
 
 document.documentElement.lang = W === WORDS.fr ? 'fr' : 'en';
 $('lang').textContent = W.other;
@@ -29,11 +33,20 @@ $('lang').lang = W === WORDS.fr ? 'en' : 'fr';
 $('lang').onclick = () => {
   location.search = `?lang=${W === WORDS.fr ? 'en' : 'fr'}`;
 };
+// Her answers are the speech bubbles of the comic.
+const bubble = (b, text) => {
+  b.innerHTML =
+    '<svg viewBox="0 0 180 84" preserveAspectRatio="none" aria-hidden="true"><path d="M20 8Q92 -2 160 9Q178 30 166 58Q120 70 62 66L36 82L40 64Q16 62 10 50Q4 26 20 8Z"/></svg><span></span>';
+  b.lastChild.textContent = text;
+  b.classList.toggle('long', text.length > 11);
+};
 for (const b of document.querySelectorAll('[data-say]')) {
-  b.textContent = W[b.dataset.say];
+  bubble(b, W[b.dataset.say]);
   b.onclick = () => say(b.dataset.say);
 }
+for (const id of ['small', 'like', 'leave']) bubble($(id), W[id]);
 for (const [id, text] of [
+  ['time', W.time],
   ['who', W.who],
   ['sonTitle', W.sonTitle],
   ['siteTitle', W.site],
@@ -46,12 +59,9 @@ for (const [id, text] of [
   $(id).textContent = text;
 for (const [id, text] of [
   ['turnTitle', W.turn],
-  ['small', W.small],
   ['send', W.send],
   ['before', W.before],
   ['later', W.later],
-  ['like', W.like],
-  ['leave', W.leave],
   ['real', W.real],
   ['home', W.home],
   ['code', W.code],
@@ -124,17 +134,50 @@ function ringing(on) {
   }
 }
 
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const state = (s) => {
   body.dataset.state = s;
   ringing(s === 'ringing');
 };
-const mood = (m) => {
-  body.dataset.mood = m;
-}; // his photo on her wall
+// What is drawn on her side, what is drawn on his, and the big letters between the two.
+const SCENES = {
+  yes: ['answer yes', 'desk happy'],
+  no: ['answer no', 'desk blown'],
+  eat: ['answer eat', 'desk eats'],
+  sleep: ['answer sleep', 'desk blown', 'desk asleep'],
+  slept: ['bedroom asleep', 'desk asleep'],
+  hushed: ['bedroom asleep', 'desk typing'],
+  undone: ['answer back', 'desk blown'],
+  unmade: ['answer back', 'desk blown'],
+  doubt: ['answer doubt', 'desk typing'],
+  hers: ['answer proud', 'desk stunned'],
+  behind: ['answer first', 'desk blown'],
+  broken: ['bedroom asleep', 'desk typing'],
+  ringing: ['bedroom ringing', 'desk typing'],
+  opening: ['bedroom asleep', 'desk typing'],
+};
+let bedtime = 0;
+function draw(what) {
+  if (body.dataset.scene === what) return;
+  clearTimeout(bedtime);
+  body.dataset.scene = what;
+  const [her, his, later] = SCENES[what],
+    said = W.shout[what] ?? [];
+  show($('her'), her);
+  show($('desk'), his);
+  if (later) bedtime = setTimeout(() => show($('desk'), later), 2600);
+  [...$('shout').children].forEach((e, i) => {
+    e.dataset.t = e.textContent = said[i] ?? '';
+    e.style.setProperty('--n', Math.max(3, e.textContent.length));
+    for (const a of e.getAnimations()) a.play(); // the letters jump out again
+  });
+}
+show($('him'), 'inset');
 const busy = (on) => {
   for (const b of document.querySelectorAll('#answers button')) b.disabled = on;
 };
 
+let hold = null; // her words stay in sight, whatever git adds below
 function print(text) {
   const t = $('terminal'),
     beat = /ringing… \(\d+ s\)/.test(text),
@@ -143,7 +186,7 @@ function print(text) {
   if (beat) l.dataset.beat = 1;
   l.className = text.startsWith('$')
     ? 'typed'
-    : /She said/.test(text)
+    : /She said|^Author: Mum/.test(text)
       ? 'said'
       : /rejected|error:|put aside|not go live/.test(text)
         ? 'bad'
@@ -151,7 +194,9 @@ function print(text) {
           ? 'good'
           : '';
   l.textContent = tie(text.replace(/^remote: /, ''));
-  t.scrollTop = t.scrollHeight;
+  if (text.startsWith('$')) hold = null;
+  else if (l.className === 'said') hold = l;
+  t.scrollTop = hold ? hold.offsetTop - 8 : t.scrollHeight;
 }
 
 async function finish(code) {
@@ -184,17 +229,10 @@ function tell(how) {
   body.dataset.how = how;
   $('after').hidden = false;
   state('over');
-  mood(how === 'yes' ? 'joy' : 'sad');
+  draw(how);
   asking(false);
-  // Leave her a moment with the photo on the wall before going to his room.
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  setTimeout(
-    () => {
-      if (innerWidth < 900) $('son').scrollIntoView({ behavior: calm });
-      else scrollTo({ top: Math.max(0, $('after').offsetTop - innerHeight * 0.45), behavior: calm });
-    },
-    /^un/.test(how) ? 0 : 1300,
-  );
+  // Her answer, and what it does to him, hold on one screen: it starts from the top.
+  scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
 }
 
 const on = {
@@ -212,7 +250,7 @@ const on = {
   },
   ring: (e) => {
     rang = true;
-    mood('hope');
+    draw('ringing');
     $('after').hidden = true;
     $('note').textContent = '';
     $('sentence').replaceChildren(
@@ -234,6 +272,7 @@ const on = {
     $('old').src = `/v/${room}/page/${e.page}?${Date.now()}`;
     $('new').src = `/v/${room}/draft/${e.page}?${Date.now()}`;
     $('compare').hidden = false;
+    draw('doubt');
     asking(true);
     for (const b of ['like', 'leave']) $(b).disabled = false;
     $('reply').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -246,7 +285,7 @@ const on = {
   },
   verdict: (e) => {
     answered = e.verdict;
-    mood(e.verdict === 'yes' ? 'joy' : 'sad');
+    draw(e.verdict);
   },
   answered: (e) => {
     note(e.text);
@@ -303,9 +342,11 @@ async function say(verdict) {
   busy(true);
   answered = verdict;
   ringing(false);
+  draw(verdict);
   if (!(await act(verdict)).ok) {
     answered = null;
     busy(false);
+    draw('ringing');
   }
 }
 $('undo').onclick = async () => {
@@ -316,7 +357,7 @@ $('undo').onclick = async () => {
 $('again').onclick = async () => {
   $('after').hidden = true;
   state('opening');
-  mood('hope');
+  draw('opening');
   $('sentence').replaceChildren();
   $('note').textContent = '';
   if ((await act('again')).lost) {
@@ -408,9 +449,11 @@ async function open() {
   $('again').hidden = false;
   busy(true);
   state('opening');
-  mood('hope');
+  draw('opening');
   scrollTo({ top: 0 });
-  const r = await fetch(`/v?lang=${document.documentElement.lang}`, { method: 'POST' })
+  const r = await fetch(`/v?lang=${document.documentElement.lang}`, {
+    method: 'POST',
+  })
     .then((x) => x.json())
     .catch(() => ({ lost: true }));
   if (!r.room) {
