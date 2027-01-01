@@ -33,7 +33,7 @@ remote: Your code is put aside, not lost.
 
 **Every answer so far: https://git-push-mum-caup7.sprites.app/registry**
 
-> **Honest status:** she gets the real phone next. Until then I play her, from my own Telegram, on the same Sprites, with the same rules, and the registry stamps every one of those answers "rehearsal". Tonight, she is you.
+> **Honest status:** she gets the real phone next. Until then I play her, from my own Telegram, on the same Sprites, with the same rules except one: a stand-in skips the WorkOS check, because WorkOS knows it is me and the gate refuses me. The registry stamps every one of those answers "in rehearsal". Tonight, she is you.
 
 During Hack-mas she is asked at any hour, not only after midnight. I push in the daytime too, and I wanted her opinion.
 
@@ -85,7 +85,7 @@ Every voice message is transcribed twice, once in Tunisian Arabic and once in Fr
 
 ### Who decides?
 
-Code does. The sentence she reads is computed from git and the clock, never written by a model. The model that writes her changes only returns text edits: code checks that they stay inside the site, add no script and move no price, then the same tests run. If no model answers, "It is written too small" still works, with a rule written in the code.
+Code does. The sentence she reads is computed from git and the clock, never written by a model. The model that writes her changes only returns text edits: code checks that they stay inside the site, add no script, and move no price unless she said a number herself, then the same tests run. If no model answers, "It is written too small" still works, with a rule written in the code.
 
 ## I tried to cheat
 
@@ -145,6 +145,6 @@ ops/keychain.sh       # your push key goes straight into the Mac keychain
 
 ## Credits
 
-The living room, the phone and the son are generated pictures: prompts in `design/`. The bell is a real one: [UK GPO telephone model 706](https://freesound.org/s/686655/), recorded by odilonmarcenaro, CC0. The code was written with Claude Code during Hack-mas. The mother is real.
+The living room, the phone and the son are generated pictures: prompts in `design/`. In the video, a clone of my own voice plays her. The bell is a real one: [UK GPO telephone model 706](https://freesound.org/s/686655/), recorded by odilonmarcenaro, CC0. The code was written with Claude Code during Hack-mas. The mother is real.
 
 MIT licence.

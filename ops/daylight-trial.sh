@@ -2,7 +2,7 @@
 # Real trial on the three Sprites without calling anyone: a temporary copy of the gate lives on Tokyo time.
 # Usage: ops/daylight-trial.sh <folder with a git repository to push>
 set -uo pipefail
-ORG=${ORG:-personal} GATE=${GATE:-git-push-mum} NODE=/usr/local/share/mise/installs/node/26.10.0/bin/node
+ORG=${ORG:-personal} GATE=${GATE:-git-push-mum} NODE=/usr/local/share/mise/installs/node/latest/bin/node
 fly sprites exec -o "$ORG" -s "$GATE" --no-port-forward --timeout "${SECONDS_MAX:-90}s" -- bash -c '
   P=$(pgrep -o -f app/gate/server.js)
   while IFS= read -r -d "" v; do case $v in TELEGRAM_BASE=*|CELL_URL=*|CELL_CLEAN=*|DEPLOY_URL=*|SITE_URL=*|GITLEAKS=*) export "$v";; esac; done < /proc/$P/environ
