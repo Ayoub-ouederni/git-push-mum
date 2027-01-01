@@ -592,19 +592,21 @@ test("« C'est écrit trop petit » becomes a commit in her name, once she has s
 test('what a model writes is held to the same rules, and code can still help her alone', async () => {
   const now = await page(),
     n = shown().length,
-    cannot = /pas réussi à le faire cette nuit/;
-  for (const bad of [
-    [{ file: 'index.html', find: '</main>', replace: '<script>steal()</script></main>' }],
-    [{ file: 'index.html', find: '<h1>', replace: '<h1 onclick="x()">' }],
-    [{ file: 'tests/site.test.js', find: 'test', replace: 'skip' }],
-    [{ file: 'index.html', find: '</main>', replace: '' }],
-    [{ file: '../../registry.db', find: 'a', replace: 'b' }],
-    [{ file: 'index.html', find: '</h1>', replace: '</h1><p>Only €5</p>' }],
-    [],
+    nothing = /rien n'a changé/i;
+  for (const [bad, why] of [
+    [[{ file: 'index.html', find: '</main>', replace: '<script>steal()</script></main>' }], /pas de programme/],
+    [[{ file: 'index.html', find: '<h1>', replace: '<h1 onclick="x()">' }], /pas de programme/],
+    [[{ file: 'tests/site.test.js', find: 'test', replace: 'skip' }], /interdit/],
+    [[{ file: 'index.html', find: '</main>', replace: '' }], /cassait le site/],
+    [[{ file: '../../registry.db', find: 'a', replace: 'b' }], /interdit/],
+    [[{ file: 'index.html', find: '</h1>', replace: '</h1><p>Only €5</p>' }], /aucun prix/],
+    [[{ file: 'index.html', find: 'not on the page', replace: 'x' }], /pas réussi à le faire cette nuit/],
+    [[], /pas le faire ici/],
   ]) {
     writes = () => bad;
     await texts('change le titre');
-    assert.match(phone.at(-1).text, cannot, JSON.stringify(bad));
+    assert.match(phone.at(-1).text, nothing, JSON.stringify(bad));
+    assert.match(phone.at(-1).text, why, JSON.stringify(bad));
   }
   assert.equal(shown().length, n);
   assert.equal(await page(), now);
@@ -628,7 +630,7 @@ test('what a model writes is held to the same rules, and code can still help her
   );
   await press(`no:${wishId()}`);
   await texts('il est trop tard pour ça');
-  assert.doesNotMatch(phone.at(-1).text, cannot);
+  assert.doesNotMatch(phone.at(-1).text, nothing);
   assert.equal(shown().length, n + 2);
   await texts('Remets comme avant');
   assert.match(await page(), /18px/, 'she can take her own change back');

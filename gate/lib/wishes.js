@@ -80,7 +80,7 @@ export function createWishes({ db, tg, cell, coder, cfg, head, T, now, log, mum,
     if (leaks.status !== 0) throw new Error('the search for passwords did not pass');
     const tar = git(['archive', '--format=tar', sha]),
       r = await cell.run(tar);
-    if (!r.ok) throw new Error(`the tests failed: ${r.why}`);
+    if (!r.ok) throw Object.assign(new Error(`the tests failed: ${r.why}`), { why: 'tests' });
     return { sha, tar, by, after };
   }
 
@@ -94,17 +94,19 @@ export function createWishes({ db, tg, cell, coder, cfg, head, T, now, log, mum,
     quietly(tg.say(T().working(words)));
     const before = siteFiles(old),
       writers = [...(coder?.ready ? [coder.write] : []), ...(kind === 'bigger' ? [bigger] : [])];
-    let done = null;
+    let done = null,
+      why;
     for (const w of writers) {
       try {
         done = await attempt(w, old, before, words, channel, kind);
         break;
       } catch (e) {
+        why = e.why ?? why;
         log('wish:', e.message);
       }
     }
     if (!done) {
-      await tg.say(T().cannot);
+      await tg.say(T().cannot[why] ?? T().cannot.tonight);
       return false;
     }
     for (const o of db.where("status = 'shown'"))

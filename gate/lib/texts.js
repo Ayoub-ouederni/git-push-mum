@@ -31,7 +31,13 @@ export const TEXTS = {
     otherWish: '(Tu as demandé autre chose.)',
     wished: (w, what) =>
       `Tu as demandé : « ${w} »\nJ'ai changé ${what}. Regarde avant et après. Si ça te plaît, dis oui.`,
-    cannot: "Je n'ai pas réussi à le faire cette nuit, alors rien n'a changé. Dis-le à ton fils demain.",
+    cannot: {
+      rule: "J'ai reçu un changement interdit, alors je l'ai jeté : pas de programme, pas d'image, pas de lien, et aucun prix que tu ne m'as pas dit. Rien n'a changé.",
+      'not here':
+        "Ça, je ne peux pas le faire ici. Je change les mots, les couleurs et les tailles : pas d'image, pas de programme, pas de lien. Rien n'a changé.",
+      tests: "Ce changement cassait le site, alors je l'ai jeté. Rien n'a changé. Demande-le-moi avec d'autres mots.",
+      tonight: "Je n'ai pas réussi à le faire cette nuit, alors rien n'a changé. Dis-le à ton fils demain.",
+    },
     unclear: (w) =>
       `${w ? `J'ai entendu « ${w} ». ` : ''}Je n'ai pas compris, alors rien ne bouge. Appuie sur un bouton, ou dis « oui », « non » ou « dors ».`,
   },
@@ -62,7 +68,13 @@ export const TEXTS = {
     working: (w) => `“${w}” All right. I am on it, give me a minute.`,
     otherWish: '(You asked for something else.)',
     wished: (w, what) => `You asked: “${w}”\nI changed ${what}. Look at before and after. If you like it, say yes.`,
-    cannot: 'I could not do it tonight, so nothing has changed. Tell your son tomorrow.',
+    cannot: {
+      rule: 'The change that was written is not allowed, so I threw it away: no scripts, no pictures, no links, and no price you did not give me. Nothing has changed.',
+      'not here':
+        'That is not something I can do here. I change words, colours and sizes: no pictures, no scripts, no links. Nothing has changed.',
+      tests: 'That change would have broken the site, so I threw it away. Nothing has changed. Ask me again in other words.',
+      tonight: 'I could not do it tonight, so nothing has changed. Tell your son tomorrow.',
+    },
     unclear: (w) =>
       `${w ? `I heard “${w}”. ` : ''}I did not understand, so nothing moves. Press a button, or say “yes”, “no” or “go to sleep”.`,
   },
