@@ -109,8 +109,11 @@ const registry = () => db.where("status NOT IN ('checking', 'approved') ORDER BY
   status: a.status, words: a.words, by_voice: a.channel === 'voice', meaning: a.words ? understand(a.words) : null, reason: a.reason, rehearsal: !!a.stand_in, asked_mum: !!a.sentence, seal: a.seal || null,
 }));
 
-const page = (text) => `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>git push mum</title>
-<body style="font:26px/1.5 Georgia,serif;max-width:22em;margin:15vh auto;padding:0 1em;text-align:center"><p>${text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</p></body></html>`;
+// What she sees after signing in. Big letters, and one thing to do next.
+const page = (text) => { const safe = text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), french = !/^(You|Her) /.test(text);
+  return `<!doctype html><html lang="${french ? 'fr' : 'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>git push mum</title><link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#3a0f16 url(/img/salon.jpg) center top/cover;font:26px/1.45 Georgia,serif;color:#fff3da}main{box-sizing:border-box;width:min(21em,92vw);margin:1em 0;padding:1.1em 1.2em;background:#2a080df2;border:3px solid #c99a34;outline:3px solid #c99a34;outline-offset:5px;border-radius:10px;text-align:center}p{margin:.2em 0;font-weight:bold}small{display:block;margin-top:.9em;font-size:.8em;color:#ffd98a}</style>
+<main><p>${safe}</p>${french ? '<small>Tu peux fermer cette page et retourner dans Telegram.</small>' : ''}</main></html>`; };
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
   '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4' };
