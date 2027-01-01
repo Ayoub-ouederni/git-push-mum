@@ -1,38 +1,43 @@
 /* Sizes follow the size of the letters below. One number changes everything: she may well ask for it. */
-body { margin: 0; background: #150607; color: #fff3da; font: 15px/1.5 Georgia, 'Times New Roman', serif; }
+body { margin: 0; background: #f6ecd2; color: #2a1230; font: 600 15px/1.5 Rubik, 'Trebuchet MS', sans-serif; }
+@font-face { font-family: Londrina; font-weight: 900; src: url(fonts/londrina-solid-900.woff2); }
+@font-face { font-family: Rubik; font-weight: 600; src: url(fonts/rubik-600.woff2); }
 * { box-sizing: border-box; }
-.salon { position: relative; height: 31rem; overflow: hidden; background: #3a0f16; }
-.stage { position: absolute; top: -1.4rem; left: 50%; width: 46rem; margin-left: -22.7rem; }
-.room { display: block; width: 100%; height: auto; }
-.salon::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3rem; background: linear-gradient(transparent, #150607); }
-.paper { position: absolute; left: 37.6%; top: 8.6%; width: 23.2%; height: 35.6%; padding: 1.1rem .4rem 0; background: #fffaf0; color: #5a1018; text-align: center; box-shadow: inset 0 0 0 .3rem #fffaf0, inset 0 0 0 .4rem #b98b3a, inset 0 0 1.4rem #0005; }
+h1, h2, dt, .hand, .stamp, #last b, .doors a { font-family: Londrina, 'Arial Black', sans-serif; font-weight: 900; }
+
+/* The cover of the comic: her, and the certificate she holds. */
+.cover { position: relative; height: 32rem; margin: .7rem; border: 4px solid #2a1230; overflow: hidden; background: #2fa39a; }
+.cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.paper { position: absolute; left: 50%; bottom: 1.1rem; width: 17.5rem; margin-left: -8.75rem; padding: .7rem 1rem .9rem; background: #fffaf0; border: 4px solid #2a1230; box-shadow: .35rem .35rem 0 #2a1230; text-align: center; rotate: -2deg; }
 .paper p { margin: 0; }
-.hand { font: italic bold 2rem/1.1 'Snell Roundhand', 'Savoye LET', 'Segoe Script', cursive; }
-.by { margin-top: .2rem !important; font-size: 1rem; line-height: 1.25; }
-.date { margin-top: .6rem !important; font-size: .82rem; line-height: 1.35; white-space: pre-line; }
-.stamp { position: absolute; right: 12%; bottom: 9%; display: grid; place-items: center; width: 4.1rem; height: 4.1rem; border: .22rem double #b11226; border-radius: 50%; color: #b11226; font-weight: bold; font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase; rotate: -13deg; opacity: .85; }
-.rehearsal .by { font-size: .78rem; } .rehearsal .stamp { right: 5%; width: 5.4rem; height: 2rem; border-radius: .3rem; font-size: .68rem; }
-.phone { position: absolute; left: 39%; top: 57%; width: 21%; height: auto; filter: drop-shadow(0 .4rem .4rem #0009); }
+.hand { font-size: 2.9rem; line-height: 1; color: #e23b3b; }
+.by { font-size: 1.15rem; line-height: 1.25; }
+.date { margin-top: .35rem !important; font-size: .9rem; line-height: 1.35; white-space: pre-line; }
+.stamp { position: absolute; right: -1.3rem; top: -1.7rem; display: grid; place-items: center; min-width: 4.6rem; height: 4.6rem; padding: 0 .5rem .2rem; background: #b9ec8a; border: 4px solid #2a1230; border-radius: 50%; font-size: 1.9rem; line-height: 1; text-transform: uppercase; rotate: 12deg; }
+.rehearsal .stamp { height: 2.3rem; border-radius: 0; background: #ffce3d; font-size: 1.35rem; top: -1.4rem; right: -1rem; rotate: 6deg; }
+
 main { max-width: 38em; margin: 0 auto; padding: 0 1.2em 4em; }
-h1 { margin: .4em 0 .4em; font-size: 2.3em; line-height: 1.05; color: #f0c65a; }
-h2 { margin: 2.2em 0 .5em; font-size: 1.35em; line-height: 1.2; color: #f0c65a; }
+h1 { margin: .5em 0 .3em; font-size: 3.1em; line-height: .95; }
+h2 { display: table; margin: 1.7em 0 .5em; padding: .1em .5em .2em; background: #ffce3d; border: 3.5px solid #2a1230; font-size: 1.6em; line-height: 1.1; }
 p { margin: 0 0 .5em; }
 .big { font-size: 1.3em; line-height: 1.35; }
-.her, dt span { font-size: .86em; font-style: italic; color: #ffcf9a; }
-dl { margin: 0; border: .2em double #c99a34; border-radius: .5em; background: #2a080d; padding: .3em 1em; }
-dl div { padding: .7em 0; border-bottom: 2px dashed #c99a3466; } dl div:last-child { border: 0; }
-dt { font-weight: bold; font-size: 1.1em; } dt span { display: inline-block; margin-left: .4em; font-weight: normal; } dd { margin: .1em 0 0; }
-#last { list-style: none; margin: 0; padding: 0; }
-#last li { margin: 0 0 .7em; padding: .7em 1em; background: #fff3da; color: #2b0f12; border-radius: .3em; outline: 2px dashed #b98b3a; outline-offset: -.35em; }
-#last b { font-size: 1.25em; } #last small { display: block; font-size: .85em; }
-.doors { margin: 2.4em 0 1.6em; }
-.doors a { display: inline-block; margin: 0 .5em .7em 0; padding: .8em 1.1em; border-radius: .8em; background: #ffbe63; color: #2b0f12; font-weight: bold; text-decoration: none; outline: 2px dashed #0005; outline-offset: -.4em; }
-.doors a + a { background: #fff3da; }
-a:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.her, dt span { font-size: .9em; color: #b1243a; }
+#yet { margin-top: 1em; padding: .6em .9em; background: #fff; border: 3.5px solid #2a1230; }
+dl { margin: 0; display: grid; gap: .7em; }
+dl div { padding: .55em .9em .7em; background: #fffaf0; border: 3.5px solid #2a1230; }
+dl div:nth-child(1) { background: #b9ec8a; } dl div:nth-child(3) { background: #ffd08a; } dl div:nth-child(4) { background: #a9c8ff; } dl div:nth-child(6) { background: #ffb3d1; }
+dt { font-size: 1.6em; line-height: 1.1; } dt span { display: inline-block; margin-left: .3em; font: 600 .62em/1 Rubik, sans-serif; } dd { margin: .1em 0 0; }
+#last { list-style: none; margin: 0; padding: 0; display: grid; gap: .7em; justify-items: start; }
+#last li { padding: .4em 1em .6em; background: #fff; border: 3.5px solid #2a1230; border-radius: 1.1em; }
+#last b { font-size: 1.6em; line-height: 1.15; } #last small { display: block; font-size: .88em; }
+.doors { display: flex; flex-wrap: wrap; gap: .8em; margin: 2.4em 0 1.6em; }
+.doors a { padding: .35em .8em .5em; background: #e23b3b; color: #fff; border: 4px solid #2a1230; border-radius: .6em; box-shadow: 0 4px 0 #2a1230; font-size: 1.5em; line-height: 1.1; text-decoration: none; }
+.doors a + a { background: #fffaf0; color: #2a1230; }
+a:focus-visible { outline: 4px solid #2b6fd6; outline-offset: 3px; }
 @media (min-width: 900px) {
   body { display: grid; grid-template-columns: 43fr 57fr; }
-  .salon { position: sticky; top: 0; height: 100vh; } .stage { top: 0; width: 112vh; margin-left: -55.5vh; }
-  .salon::after { left: auto; top: 0; width: 5rem; height: auto; background: linear-gradient(90deg, transparent, #150607); }
-  .paper { padding-top: 3.4vh; } .hand { font-size: 5vh; } .by { font-size: 2.6vh; } .date { font-size: 2.1vh; } .stamp { width: 9.6vh; height: 9.6vh; font-size: 2.7vh; border-width: .5vh; bottom: 6%; } .rehearsal .by { font-size: 2vh; } .rehearsal .stamp { width: 15vh; height: 5.4vh; font-size: 1.9vh; }
-  main { margin: 0; padding: 4vh 3em 4em; }
+  .cover { position: sticky; top: .7rem; height: calc(100vh - 1.4rem); margin-right: 0; }
+  .paper { width: min(74%, 50vh); left: 50%; margin: 0; translate: -50% 0; bottom: 3.5vh; padding: 2vh 1rem 2.4vh; }
+  .hand { font-size: 8vh; } .by { font-size: 3vh; } .date { font-size: 2.3vh; } .stamp { min-width: 11vh; height: 11vh; font-size: 4.6vh; top: -5vh; } .rehearsal .stamp { height: 5.6vh; font-size: 3.4vh; top: -3.4vh; }
+  main { margin: 0; padding: 2vh 3em 4em; }
 }
