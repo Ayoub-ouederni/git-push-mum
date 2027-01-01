@@ -42,4 +42,13 @@ if (cmd === 'son') {
     max_connections: 1,
   });
   console.log('Telegram will call the gate.');
-} else console.log('son | invite [--stand-in] | push-key | webhook <gate url>');
+} else if (cmd === 'speak') {
+  // the language of a rehearsal; his mother always gets hers
+  const mum = db.setting('mum');
+  if (!mum?.standIn || !['en', 'fr'].includes(arg)) {
+    console.error('Only for a rehearsal: speak en | speak fr');
+    process.exit(1);
+  }
+  db.set('mum', { ...mum, lang: arg });
+  console.log(`The rehearsal now speaks ${arg}.`);
+} else console.log('son | invite [--stand-in] | speak en|fr | push-key | webhook <gate url>');

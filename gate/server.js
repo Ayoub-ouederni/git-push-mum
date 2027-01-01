@@ -10,6 +10,7 @@ import { telegram } from './lib/telegram.js';
 import { workos } from './lib/identity.js';
 import { listener } from './lib/voice.js';
 import { createFlow } from './lib/flow.js';
+import { TEXTS, spoken } from './lib/texts.js';
 import { createRooms } from './lib/rooms.js';
 import { createCoder } from './lib/coder.js';
 import { understand, wish } from './lib/words.js';
@@ -113,7 +114,13 @@ const prod = {
     if (r.sha !== info.sha) throw new Error('production kept another version');
   },
 };
-const tg = telegram({ base: env.TELEGRAM_BASE, files: env.TELEGRAM_FILES, chatOf: () => db.setting('mum')?.chat });
+const herLanguage = () => spoken(db.setting('mum'));
+const tg = telegram({
+  base: env.TELEGRAM_BASE,
+  files: env.TELEGRAM_FILES,
+  chatOf: () => db.setting('mum')?.chat,
+  lang: herLanguage,
+});
 const id = workos({
   base: env.WORKOS_BASE,
   clientId: env.WORKOS_CLIENT_ID,
@@ -416,9 +423,10 @@ async function web(q, r) {
       'referrer-policy': 'no-referrer',
       'x-robots-tag': 'noindex',
     });
-    return r.end(`<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Avant / après</title>
+    const [before, after, next] = TEXTS[herLanguage()].page;
+    return r.end(`<!doctype html><html lang="${herLanguage()}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${before} / ${after}</title>
 <style>body{margin:0;background:#3a0f16;color:#fff3da;font:24px/1.3 Georgia,serif}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;padding:1rem}h2{margin:.2em 0;font-size:1.2em}iframe{width:100%;height:40vh;border:8px solid #c99a34;border-radius:6px;background:#fff;box-sizing:border-box}p{padding:0 1rem 1rem;margin:0}</style>
-<main><section><h2>Avant</h2><iframe title="Avant" src="before/${p}"></iframe></section><section><h2>Après</h2><iframe title="Après" src="after/${p}"></iframe></section></main><p>Si ça te plaît, retourne dans Telegram et dis oui.</p></html>`);
+<main><section><h2>${before}</h2><iframe title="${before}" src="before/${p}"></iframe></section><section><h2>${after}</h2><iframe title="${after}" src="after/${p}"></iframe></section></main><p>${next}</p></html>`);
   }
   if (u.pathname === '/registry.json') {
     r.setHeader('content-type', 'application/json');

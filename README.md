@@ -138,7 +138,7 @@ ops/keychain.sh       # your push key goes straight into the Mac keychain
 | `cell/` | the cell and the house tests |
 | `prod/` | production |
 | `site/` | the site she is in charge of |
-| `test/` | the whole circuit, the rooms, her words, and the cheats |
+| `test/` | the whole circuit, the rooms, her words, both languages, and the cheats |
 | `design/` | the prompts and the original pictures |
 
 ## Credits

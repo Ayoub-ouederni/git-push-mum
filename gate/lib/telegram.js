@@ -1,5 +1,8 @@
 // Rings mum's phone. The bot key stays in the Fly connector: this file only knows the connector's address.
-export function telegram({ base, files, chatOf }) {
+import { TEXTS } from './texts.js';
+
+export function telegram({ base, files, chatOf, lang = () => 'fr' }) {
+  const T = () => TEXTS[lang()];
   async function call(method, body) {
     if (!base) throw new Error('no Telegram connector');
     const r = await fetch(`${base}/${method}`, {
@@ -15,12 +18,12 @@ export function telegram({ base, files, chatOf }) {
   const buttons = (id) => ({
     inline_keyboard: [
       [
-        { text: '✅ Oui', callback_data: `yes:${id}` },
-        { text: '✋ Non', callback_data: `no:${id}` },
+        { text: T().press.yes, callback_data: `yes:${id}` },
+        { text: T().press.no, callback_data: `no:${id}` },
       ],
       [
-        { text: "🍲 Mange d'abord", callback_data: `eat:${id}` },
-        { text: '😴 Dors', callback_data: `sleep:${id}` },
+        { text: T().press.eat, callback_data: `eat:${id}` },
+        { text: T().press.sleep, callback_data: `sleep:${id}` },
       ],
     ],
   });
@@ -29,7 +32,7 @@ export function telegram({ base, files, chatOf }) {
     ring: (ask, again) =>
       call('sendMessage', {
         chat_id: chatOf(),
-        text: `📞 ${again ? 'Bonjour ! Cette nuit, tu dormais.\n' : ''}${ask.sentence}`,
+        text: `📞 ${again ? `${T().slept}\n` : ''}${ask.sentence}`,
         reply_markup: buttons(ask.id),
       }),
     say: (text, undoId, chat = chatOf()) =>
@@ -38,7 +41,7 @@ export function telegram({ base, files, chatOf }) {
         text,
         ...(undoId
           ? {
-              reply_markup: { inline_keyboard: [[{ text: '↩️ Remets comme avant', callback_data: `undo:${undoId}` }]] },
+              reply_markup: { inline_keyboard: [[{ text: T().press.undo, callback_data: `undo:${undoId}` }]] },
             }
           : {}),
       }),
@@ -48,10 +51,10 @@ export function telegram({ base, files, chatOf }) {
         text: ask.sentence,
         reply_markup: {
           inline_keyboard: [
-            ...(url ? [[{ text: '👀 Avant / après', url }]] : []),
+            ...(url ? [[{ text: T().look.see, url }]] : []),
             [
-              { text: '✅ Oui, comme ça', callback_data: `yes:${ask.id}` },
-              { text: '✋ Non, laisse', callback_data: `no:${ask.id}` },
+              { text: T().look.yes, callback_data: `yes:${ask.id}` },
+              { text: T().look.no, callback_data: `no:${ask.id}` },
             ],
           ],
         },

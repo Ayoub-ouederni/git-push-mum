@@ -6,7 +6,7 @@ import { understand, wish } from './words.js';
 import { clock, isNight, nextMorning, sentence } from './facts.js';
 import { seal } from './identity.js';
 import { createPapers } from './papers.js';
-import { TEXTS } from './texts.js';
+import { TEXTS, spoken } from './texts.js';
 import { createWishes } from './wishes.js';
 
 const HALF_HOUR = 30 * 60000;
@@ -16,9 +16,9 @@ const hhmm = (ms, tz) => {
 };
 
 export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Date.now, log = console.error }) {
-  const T = TEXTS[cfg.lang ?? 'fr'];
   const waiting = new Map(); // ask id -> function that wakes the git push still on the line
   const mum = () => db.setting('mum');
+  const T = () => TEXTS[cfg.lang ?? spoken(mum())];
   const papers = createPapers({ db, tg, id, now, log, decide: (...a) => decide(...a) });
   const git = (args, opt) =>
     execFileSync('git', ['-C', cfg.repo, ...args], { maxBuffer: 64 << 20, ...opt })
@@ -92,7 +92,7 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
     for (const o of db.where("status IN ('ringing', 'held')"))
       if (db.claim(o.id, ['ringing', 'held'], 'replaced')) {
         waiting.get(o.id)?.wake();
-        quietly(tg.close(o, T.changedMind));
+        quietly(tg.close(o, T().changedMind));
       }
     const since = t - 12 * 3600000;
     const tries = db.where("created_at > ? AND status != 'blocked' AND kind = 'push'", since).length;
@@ -101,7 +101,7 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
     const told = (lang) =>
       sentence({ files: push.facts.files, tries, now: t, tz: cfg.tz, plea: push.plea, undone, lang });
     db.update(ask.id, {
-      sentence: told(cfg.lang),
+      sentence: told(T().lang),
       sentence_en: told('en'),
       status: hushed ? 'held' : 'ringing',
       stand_in: who.standIn ? 1 : 0,
@@ -165,13 +165,13 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
     try {
       await publish(db.ask(id));
       say(`It is live: ${cfg.siteUrl}`);
-      if (db.ask(id).channel !== 'daylight') quietly(tg.say(T.live, id));
+      if (db.ask(id).channel !== 'daylight') quietly(tg.say(T().live, id));
       return true;
     } catch (e) {
       log('publish:', e.message);
       db.update(id, { status: 'failed', reason: e.message });
       say(`She said yes, but it did not go live: ${e.message}.`);
-      quietly(tg.say(T.failed));
+      quietly(tg.say(T().failed));
       return false;
     }
   }
@@ -190,7 +190,7 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
     if (!hers) cfg.onAnswer?.(verdict);
     if (!hers && verdict === 'eat') db.set('quiet', { until: now() + HALF_HOUR, why: 'eat' });
     if (!hers && verdict === 'sleep') db.set('quiet', { until: nextMorning(now(), cfg.tz), why: 'sleep' });
-    quietly(tg.close(ask, T.answered(words)));
+    quietly(tg.close(ask, T().answered(words)));
     if (onTheLine) {
       onTheLine.wake();
       if (verdict === 'yes') await onTheLine.over;
@@ -214,17 +214,17 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
   }
 
   async function undo(words, id) {
-    words ??= T.undoWords;
+    words ??= T().undoWords;
     const last = db.where("status = 'published' AND checkpoint != '' ORDER BY published_at DESC LIMIT 1")[0];
     if (!last || (id && last.id !== id)) {
-      await tg.say(T.nothingToUndo);
+      await tg.say(T().nothingToUndo);
       return false;
     }
     try {
       await prod.restore(last.checkpoint);
     } catch (e) {
       log('undo:', e.message);
-      await tg.say(T.undoFailed);
+      await tg.say(T().undoFailed);
       return false;
     }
     db.update(last.id, { status: 'undone', reason: words });
@@ -238,7 +238,7 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
     } catch (e) {
       log('undo, git:', e.message);
     }
-    await tg.say(T.undone);
+    await tg.say(T().undone);
     return true;
   }
 
@@ -258,7 +258,7 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
     if (start) return welcome(start[1], from, chat.id);
     if (mum()?.user !== from.id) {
       const guest = db.setting('guest');
-      if (m && guest?.user === from.id && guest.until > now()) return quietly(papers.ask(T.signIn, guest));
+      if (m && guest?.user === from.id && guest.until > now()) return quietly(papers.ask(TEXTS.fr.signIn, guest));
       if (cb) return quietly(tg.answer(cb.id, 'Seule sa mère peut répondre.'));
       return;
     }
@@ -266,19 +266,12 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
       const [verdict, id] = cb.data.split(':');
       if (verdict === 'undo') {
         quietly(tg.answer(cb.id, "D'accord…"));
-        return undo(T.undoWords, Number(id));
+        return undo(T().undoWords, Number(id));
       }
-      if (!T.answers[verdict]) return;
-      const r = await decide(Number(id), verdict, T.answers[verdict], 'button');
+      if (!T().answers[verdict]) return;
+      const r = await decide(Number(id), verdict, T().answers[verdict], 'button');
       return quietly(
-        tg.answer(
-          cb.id,
-          {
-            'too late': 'Trop tard, cette demande est finie.',
-            unknown: 'Trop tard, cette demande est finie.',
-            'who are you': "Montre-moi d'abord que c'est toi.",
-          }[r] ?? "C'est noté.",
-        ),
+        tg.answer(cb.id, { 'too late': T().late, unknown: T().late, 'who are you': T().whoAreYou }[r] ?? T().noted),
       );
     }
     if (m.text) return hear(m.text, 'text');
@@ -286,19 +279,19 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
   }
 
   async function hearVoice(voice) {
-    if (!tg.listens || !ears.ready) return quietly(tg.say(T.noEars));
-    if (voice.duration > 60) return quietly(tg.say(T.tooLong));
+    if (!tg.listens || !ears.ready) return quietly(tg.say(T().noEars));
+    if (voice.duration > 60) return quietly(tg.say(T().tooLong));
     return listen(() => tg.download(voice.file_id), voice.mime_type || 'audio/ogg');
   }
 
-  async function listen(sound, type, languages) {
+  async function listen(sound, type, languages = T().ears) {
     let audio, said;
     try {
       audio = await sound();
       said = await ears.hear(audio, type, languages);
     } catch (e) {
       log('voice:', e.message);
-      return quietly(tg.say(T.deaf));
+      return quietly(tg.say(T().deaf));
     }
     const ask = open();
     if (ask && cfg.keepVoices) {
@@ -313,13 +306,13 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
     db.where("status IN ('ringing', 'held', 'shown') AND message_id IS NOT NULL ORDER BY id DESC LIMIT 1")[0];
 
   async function hear(words, channel, verdict = understand(words)) {
-    if (channel === 'text' && words.length > 200) return quietly(tg.say(T.unclear(''))); // a whole letter pasted here is not an answer, whatever words are in it
+    if (channel === 'text' && words.length > 200) return quietly(tg.say(T().unclear(''))); // a whole letter pasted here is not an answer, whatever words are in it
     if (verdict === 'undo') return undo(words);
     const ask = open(),
       wanted = verdict === 'unclear' && wish(words);
     if (wanted) return wishes.ask(words, channel, wanted);
-    if (!ask) return quietly(tg.say(T.nothingAsked));
-    if (verdict === 'unclear') return quietly(tg.say(T.unclear(channel === 'voice' ? words.slice(0, 200) : '')));
+    if (!ask) return quietly(tg.say(T().nothingAsked));
+    if (verdict === 'unclear') return quietly(tg.say(T().unclear(channel === 'voice' ? words.slice(0, 200) : '')));
     return decide(ask.id, verdict, words.trim().slice(0, 200), channel);
   }
 
@@ -331,7 +324,7 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
       // until she has signed in, anything she writes gets her a fresh link
       const guest = { user: from.id, chat, name: from.first_name };
       db.set('guest', { ...guest, until: now() + 86400000 });
-      return quietly(papers.ask(T.signIn, guest));
+      return quietly(papers.ask(TEXTS.fr.signIn, guest));
     }
     if (mum()?.id) return quietly(tg.say('Sa vraie mère est là. Personne ne répond à sa place.', null, chat));
     db.set('quiet', null);

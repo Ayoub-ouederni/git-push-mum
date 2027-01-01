@@ -1,6 +1,16 @@
-// Everything the gate says to a mother. Hers is French. Visitors who stand in for her may choose English.
+// Everything the gate says to a mother. Hers is French. Whoever stands in for her may choose English.
+export const spoken = (mum) => (mum?.standIn && mum.lang === 'en' ? 'en' : 'fr');
 export const TEXTS = {
   fr: {
+    lang: 'fr',
+    ears: ['ar-TN', 'fr'],
+    press: { yes: '✅ Oui', no: '✋ Non', eat: "🍲 Mange d'abord", sleep: '😴 Dors', undo: '↩️ Remets comme avant' },
+    look: { see: '👀 Avant / après', yes: '✅ Oui, comme ça', no: '✋ Non, laisse' },
+    page: ['Avant', 'Après', 'Si ça te plaît, retourne dans Telegram et dis oui.'],
+    slept: 'Bonjour ! Cette nuit, tu dormais.',
+    late: 'Trop tard, cette demande est finie.',
+    whoAreYou: "Montre-moi d'abord que c'est toi.",
+    noted: "C'est noté.",
     answers: { yes: 'Oui.', no: 'Non.', eat: "Mange d'abord.", sleep: 'Dors.' },
     undoWords: 'Remets comme avant.',
     signIn:
@@ -26,6 +36,15 @@ export const TEXTS = {
       `${w ? `J'ai entendu « ${w} ». ` : ''}Je n'ai pas compris, alors rien ne bouge. Appuie sur un bouton, ou dis « oui », « non » ou « dors ».`,
   },
   en: {
+    lang: 'en',
+    ears: ['en', 'fr'],
+    press: { yes: '✅ Yes', no: '✋ No', eat: '🍲 Eat first', sleep: '😴 Go to sleep', undo: '↩️ Put it back' },
+    look: { see: '👀 Before / after', yes: '✅ Yes, like that', no: '✋ No, leave it' },
+    page: ['Before', 'After', 'If you like it, go back to Telegram and say yes.'],
+    slept: 'Good morning! You were asleep last night.',
+    late: 'Too late, this question is closed.',
+    whoAreYou: 'First show me that it is you.',
+    noted: 'Got it.',
     answers: { yes: 'Yes.', no: 'No.', eat: 'Eat first.', sleep: 'Go to sleep.' },
     undoWords: 'Put it back.',
     changedMind: '(He changed his mind and sent something else.)',

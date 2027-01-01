@@ -88,10 +88,10 @@ export function createWishes({ db, tg, cell, coder, cfg, head, T, now, log, mum,
     const old = head();
     words = words.trim().slice(0, 140);
     if (/^0+$/.test(old)) {
-      await tg.say(T.noSite);
+      await tg.say(T().noSite);
       return false;
     }
-    quietly(tg.say(T.working(words)));
+    quietly(tg.say(T().working(words)));
     const before = siteFiles(old),
       writers = [...(coder?.ready ? [coder.write] : []), ...(kind === 'bigger' ? [bigger] : [])];
     let done = null;
@@ -104,11 +104,11 @@ export function createWishes({ db, tg, cell, coder, cfg, head, T, now, log, mum,
       }
     }
     if (!done) {
-      await tg.say(T.cannot);
+      await tg.say(T().cannot);
       return false;
     }
     for (const o of db.where("status = 'shown'"))
-      if (db.claim(o.id, ['shown'], 'replaced')) quietly(tg.close(o, T.otherWish));
+      if (db.claim(o.id, ['shown'], 'replaced')) quietly(tg.close(o, T().otherWish));
     writeFileSync(`${cfg.data}/held/${done.sha}.tar`, done.tar);
     const files = git(['diff', '--numstat', '--no-renames', old, done.sha])
       .toString()
@@ -130,7 +130,7 @@ export function createWishes({ db, tg, cell, coder, cfg, head, T, now, log, mum,
     });
     db.update(row.id, {
       kind: 'wish',
-      sentence: T.wished(words, what(cfg.lang === 'en' ? 'en' : 'fr')),
+      sentence: T().wished(words, what(T().lang)),
       sentence_en: `She asked: “${words}”\nWhat changed: ${what('en')}. Written by ${done.by}.`,
       stand_in: mum().standIn ? 1 : 0,
     });
