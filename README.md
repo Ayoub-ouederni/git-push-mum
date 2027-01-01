@@ -2,7 +2,7 @@
 
 **After midnight, my code only goes live if my mum says yes. She cannot code.**
 
-[![On the left, a red and gold living room with a golden telephone, and a photo of the son with his head in his hands. On the right, his terminal: She said: Go to sleep. Remote rejected.](gate/public/img/card.jpg)](https://git-push-mum-caup7.sprites.app)
+[![A comic. On the left, his mother in pink curlers shouts: Go to sleep! On the right, her son is blown away behind his laptop, and his terminal says: remote rejected.](gate/public/img/card.jpg)](https://git-push-mum-caup7.sprites.app)
 
 The agent is the gate: it receives the push, checks it, calls her, understands what she says out loud, and does it. I cannot talk it round. She never opens a laptop, never reads code and never has to type: a button is enough, or her voice, in her own language.
 
@@ -141,10 +141,10 @@ ops/keychain.sh       # your push key goes straight into the Mac keychain
 | `prod/` | production |
 | `site/` | the site she is in charge of |
 | `test/` | the whole circuit, the rooms, her words, both languages, and the cheats |
-| `design/` | the prompts and the original pictures |
+| `design/` | the share card and the cover, drawn with the same ink as the page |
 
 ## Credits
 
-The living room, the phone and the son are generated pictures: prompts in `design/`. In the video, a clone of my own voice plays her. The bell is a real one: [UK GPO telephone model 706](https://freesound.org/s/686655/), recorded by odilonmarcenaro, CC0. The code was written with Claude Code during Hack-mas. The mother is real.
+Every picture is drawn by code, line by line, in your browser: [`gate/public/ink.js`](gate/public/ink.js) has the characters, [`gate/public/panels.js`](gate/public/panels.js) the scenes. No photo, no generated image. The letters are [Londrina Solid](https://fonts.google.com/specimen/Londrina+Solid) and [Rubik](https://fonts.google.com/specimen/Rubik), both under the SIL Open Font License. In the video, a clone of my own voice plays her. The bell is a real one: [UK GPO telephone model 706](https://freesound.org/s/686655/), recorded by odilonmarcenaro, CC0. The code was written with Claude Code during Hack-mas. The mother is real.
 
 MIT licence.

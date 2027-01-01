@@ -24,6 +24,7 @@ async (page) => {
                 )
                 .map((b) => b.id || b.dataset.say),
             );
+          await p.waitForTimeout(700); // the bubbles have landed
           const a = await cut();
           await p.screenshot({ path: `${SHOTS}ring-${lang}-${w}.png` });
           await p.click('[data-say=no]');

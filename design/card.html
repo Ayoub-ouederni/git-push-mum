@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The share card, 1200 x 630</title>
+<link rel="stylesheet" href="../gate/public/style.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; display: grid; grid-template-columns: 560px 1fr; gap: 14px; padding: 14px; }
+  .panel { overflow: visible; background: var(--ink); }
+  .name { position: absolute; z-index: 3; left: -4px; top: -4px; background: var(--paper); border: var(--line); font-size: 2.5rem; padding: 0.15em 0.35em 0.25em; }
+  .his { display: grid; grid-template-rows: 1fr auto; }
+  pre { margin: -26px 18px 0; position: relative; z-index: 1; font-size: 21px; line-height: 1.45; padding: 14px 18px; }
+  .said { font-size: 31px; }
+  .big.a { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font-size: 92px; rotate: -4deg; }
+  .big.b { position: absolute; left: 16px; bottom: 4px; font-size: 186px; color: var(--gold); rotate: -4deg; z-index: 2; }
+</style>
+<div class="panel"><canvas id="a"></canvas><p class="name">git push <b>mum</b></p><span class="big a" data-t="GO TO">GO TO</span><span class="big b" data-t="SLEEP!">SLEEP!</span></div>
+<div class="his"><div class="panel"><canvas id="b"></canvas></div>
+<pre><div class="typed">$ git push mum main</div><div class="said">She said: « Go to sleep. »</div><div class="bad"> ! [remote rejected] main -> main</div></pre></div>
+<script type="module">
+  import { picture } from '../gate/public/panels.js';
+  await document.fonts.load('900 40px Londrina');
+  await document.fonts.load('600 40px Rubik');
+  for (const [id, scene, t] of [['a', 'answer sleep', 4.1], ['b', 'desk blown', 4]]) {
+    const c = document.getElementById(id);
+    picture(c, scene, c.clientWidth, c.clientHeight, devicePixelRatio, t);
+  }
+  document.body.dataset.ready = 1;
+</script>
