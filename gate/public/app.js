@@ -54,6 +54,7 @@ for (const [id, text] of [
   ['leave', W.leave],
   ['real', W.real],
   ['home', W.home],
+  ['code', W.code],
 ])
   $(id).textContent = text;
 $('real').href = `/registry?lang=${document.documentElement.lang}`;

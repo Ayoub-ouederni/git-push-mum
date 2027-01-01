@@ -620,7 +620,8 @@ a {
   color: var(--gold);
 }
 #real,
-#home {
+#home,
+#code {
   font-weight: bold;
 }
 

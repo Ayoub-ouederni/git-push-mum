@@ -66,6 +66,7 @@ export const WORDS = {
     how: 'How it really works: the gate, the cell that tests his code and the shop each live on their own Fly Sprite. The question arrives on her phone with Telegram, Deepgram listens to her voice, WorkOS checks that it is really her, and an AI writes the changes she asks for.',
     real: 'The registry: every answer so far',
     home: 'The real site she guards',
+    code: 'The code, on GitHub',
     truth:
       'This is a rehearsal. The git push is real, the refusal is real, the shop is yours alone. My real mum is not being called.',
   },
@@ -135,6 +136,7 @@ export const WORDS = {
     how: "En vrai, ça marche comme ça : la porte, la cellule qui teste son code et la boutique ont chacune leur Sprite chez Fly. La question arrive sur son téléphone avec Telegram, Deepgram écoute sa voix, WorkOS vérifie que c'est bien elle, et une IA écrit les changements qu'elle demande.",
     real: 'Le registre : toutes les réponses',
     home: "Le vrai site qu'elle garde",
+    code: 'Le code, sur GitHub',
     truth:
       "C'est une répétition. Le git push est vrai, le refus est vrai, la boutique n'est qu'à toi. Ma vraie mère n'est pas appelée.",
   },
