@@ -98,7 +98,7 @@ Code does. The sentence she reads is computed from git and the clock, never writ
 | Say yes from another phone, or forge Telegram | Nothing moves. |
 | Push new code while it rings, then use the old yes | The old yes is worth nothing. |
 | Swap the files after she was asked | "These are not the files she approved." |
-| Sign in as my mother | "Nice try. You are her son." |
+| Sign in as my mother | "Bien essayé. Tu es son fils, pas sa mère." Nice try: you are her son, not her. |
 
 **What it cannot stop:**
 
