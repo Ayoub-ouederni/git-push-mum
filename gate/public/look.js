@@ -13,16 +13,23 @@ const looks = (e) => {
     '|',
   );
 };
+const size = (e) => parseFloat(e.ownerDocument.defaultView.getComputedStyle(e).fontSize),
+  unsized = (e) => looks(e).replace(`|${size(e)}px|`, '|');
 const visible = (e) => e && e.getClientRects().length > 0;
 
+// The first thing that changed and, when only sizes moved, the first sentence in ordinary letters that did.
 export function firstChange(before, after) {
   const a = [...before.body.querySelectorAll('*')],
     b = [...after.body.querySelectorAll('*')];
+  let first = null;
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     if (a[i] && b[i] && (looks(a[i]) === looks(b[i]) || !(visible(a[i]) || visible(b[i])))) continue;
-    return [a[i] ?? a.at(-1), b[i] ?? b.at(-1)];
+    const pair = [a[i] ?? a.at(-1), b[i] ?? b.at(-1)];
+    if (!a[i] || !b[i] || unsized(a[i]) !== unsized(b[i])) return [first ?? pair];
+    if (size(a[i]) <= size(before.body)) return [first ?? pair, pair];
+    first ??= pair;
   }
-  return null;
+  return [first];
 }
 
 const loaded = (f) =>
@@ -32,11 +39,15 @@ const loaded = (f) =>
 
 export async function showChange(old, young) {
   await Promise.all([loaded(old), loaded(young)]);
-  const found = firstChange(old.contentDocument, young.contentDocument);
-  if (!found) return;
-  [old, young].forEach((f, i) => {
+  const [first, text] = firstChange(old.contentDocument, young.contentDocument);
+  if (!first) return;
+  const frames = [old, young],
+    box = (pair, i) => pair[i].getBoundingClientRect();
+  // A big title can fill a small frame alone, and then says little about the letters she found too small.
+  const both = !text || frames.every((f, i) => box(text, i).bottom - box(first, i).top < f.clientHeight * 0.85);
+  frames.forEach((f, i) => {
     const room = Math.min(40, f.clientHeight * 0.15);
-    f.contentWindow.scrollTo(0, f.contentWindow.scrollY + found[i].getBoundingClientRect().top - room);
+    f.contentWindow.scrollTo(0, f.contentWindow.scrollY + box(both ? first : text, i).top - room);
   });
 }
 
