@@ -12,29 +12,87 @@ export function createCoder({ base, models, wait = 30000, patience = 8000 }) {
   // Only free models: a paid one in this list would be billed when the first is busy.
   const free = models.filter((m) => m.endsWith(':free'));
   async function one(model, words, files, ms) {
-    const r = await fetch(`${base}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(ms),
-      body: JSON.stringify({ model, temperature: 0, max_tokens: 4000, reasoning: { effort: 'low' }, messages: [{ role: 'system', content: RULES },
-        { role: 'user', content: `${Object.entries(files).map(([n, t]) => `=== ${n} ===\n${t}`).join('\n')}\n\nShe says: ${JSON.stringify(words)}` }] }) });
+    const r = await fetch(`${base}/chat/completions`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      signal: AbortSignal.timeout(ms),
+      body: JSON.stringify({
+        model,
+        temperature: 0,
+        max_tokens: 4000,
+        reasoning: { effort: 'low' },
+        messages: [
+          { role: 'system', content: RULES },
+          {
+            role: 'user',
+            content: `${Object.entries(files)
+              .map(([n, t]) => `=== ${n} ===\n${t}`)
+              .join('\n')}\n\nShe says: ${JSON.stringify(words)}`,
+          },
+        ],
+      }),
+    });
     if (!r.ok) throw new Error(`${r.status}`);
-    const j = await r.json(), text = j.choices?.[0]?.message?.content ?? '', json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const edits = JSON.parse(json).edits ?? []; if (edits.length === 0) throw Object.assign(new Error('not about the site'), { no: true });
+    const j = await r.json(),
+      text = j.choices?.[0]?.message?.content ?? '',
+      json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
+    const edits = JSON.parse(json).edits ?? [];
+    if (edits.length === 0) throw Object.assign(new Error('not about the site'), { no: true });
     apply(files, edits, words); // unusable? the next model gets its chance
     return { edits, by: String(j.model ?? model) };
   }
   return {
     ready: Boolean(base && free.length),
     // Free models are often busy or slow at night. When one fails, or says nothing for a while, the next one is asked too. The first usable answer wins.
-    write: (words, files) => new Promise((ok, ko) => {
-      const failed = [], t = Date.now(); let k = 0, open = 0, nos = 0, timer = null, done = false;
-      (function next() {
-        clearTimeout(timer); if (done || k >= free.length) return;
-        const m = free[k++]; open += 1; timer = setTimeout(next, patience);
-        one(m, words, files, wait).then((r) => { if (done) return; done = true; clearTimeout(timer); console.log(`written by ${r.by}: ${Date.now() - t} ms`); ok(r); },
-          (e) => { failed.push(`${m} ${e.message.slice(0, 80)}`); open -= 1; if (done) return; if (e.no && (nos += 1) === 2) { done = true; clearTimeout(timer); return ko(new Error('two models say it is not about the site')); } if (k < free.length) next(); else if (!open) ko(new Error(`no model could: ${failed.join(' | ')}`)); });
-      })();
-    }),
+    write: (words, files) =>
+      new Promise((ok, ko) => {
+        const failed = [],
+          t = Date.now();
+        let k = 0,
+          open = 0,
+          nos = 0,
+          timer = null,
+          done = false;
+        (function next() {
+          clearTimeout(timer);
+          if (done || k >= free.length) return;
+          const m = free[k++];
+          open += 1;
+          timer = setTimeout(next, patience);
+          one(m, words, files, wait).then(
+            (r) => {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              console.log(`written by ${r.by}: ${Date.now() - t} ms`);
+              ok(r);
+            },
+            (e) => {
+              failed.push(`${m} ${e.message.slice(0, 80)}`);
+              open -= 1;
+              if (done) return;
+              if (e.no && (nos += 1) === 2) {
+                done = true;
+                clearTimeout(timer);
+                return ko(new Error('two models say it is not about the site'));
+              }
+              if (k < free.length) next();
+              else if (!open) ko(new Error(`no model could: ${failed.join(' | ')}`));
+            },
+          );
+        })();
+      }),
     // How many free answers are left today. Unknown is not zero.
-    async left() { try { return (await (await fetch(`${base}/key`, { signal: AbortSignal.timeout(4000) })).json()).data.free_model_daily_requests.remaining ?? Infinity; } catch { return Infinity; } },
+    async left() {
+      try {
+        return (
+          (await (await fetch(`${base}/key`, { signal: AbortSignal.timeout(4000) })).json()).data
+            .free_model_daily_requests.remaining ?? Infinity
+        );
+      } catch {
+        return Infinity;
+      }
+    },
   };
 }
 
@@ -48,22 +106,39 @@ export function bigger(words, files) {
   return { edits, by: 'a rule in the code' };
 }
 
-const RISKY = [/<script/gi, /<(iframe|form|object|embed|link|meta|base|img|svg)\b/gi, /\son\w+\s*=/gi, /javascript:/gi, /\/\//g, /@import/gi, /url\(/gi];
-const count = (re, t) => (t.match(re) ?? []).length, money = (t) => (t.match(/[€$£]\s?\d[\d.,]*|\d[\d.,]*\s?(?:€|\$|£|DT|TND)/g) ?? []).sort().join(' ');
-export const letters = (files) => Math.max(0, ...Object.values(files).map((t) => Number(t.match(/body\s*\{[^}]*?font(?:-size)?:\s*(?:[a-z0-9 ]+ )?(\d+(?:\.\d+)?)px/)?.[1] ?? 0)));
+const RISKY = [
+  /<script/gi,
+  /<(iframe|form|object|embed|link|meta|base|img|svg)\b/gi,
+  /\son\w+\s*=/gi,
+  /javascript:/gi,
+  /\/\//g,
+  /@import/gi,
+  /url\(/gi,
+];
+const count = (re, t) => (t.match(re) ?? []).length,
+  money = (t) => (t.match(/[€$£]\s?\d[\d.,]*|\d[\d.,]*\s?(?:€|\$|£|DT|TND)/g) ?? []).sort().join(' ');
+export const letters = (files) =>
+  Math.max(
+    0,
+    ...Object.values(files).map((t) =>
+      Number(t.match(/body\s*\{[^}]*?font(?:-size)?:\s*(?:[a-z0-9 ]+ )?(\d+(?:\.\d+)?)px/)?.[1] ?? 0),
+    ),
+  );
 
 // Returns the new files, or throws. Everything a model writes goes through here.
 export function apply(files, edits, words) {
   const after = { ...files };
   if (!Array.isArray(edits) || !edits.length || edits.length > 12) throw new Error('nothing usable was written');
   for (const { file, find, replace } of edits) {
-    if (!Object.hasOwn(files, file) || typeof find !== 'string' || typeof replace !== 'string' || !find) throw new Error('an edit outside the site');
+    if (!Object.hasOwn(files, file) || typeof find !== 'string' || typeof replace !== 'string' || !find)
+      throw new Error('an edit outside the site');
     if (after[file].split(find).length !== 2) throw new Error('an edit that fits nowhere');
     after[file] = after[file].replace(find, () => replace);
   }
   for (const f of Object.keys(files)) {
     if (after[f].length > files[f].length + 4000) throw new Error('too much was added');
-    for (const re of RISKY) if (count(re, after[f]) > count(re, files[f])) throw new Error('something was added that she did not ask for');
+    for (const re of RISKY)
+      if (count(re, after[f]) > count(re, files[f])) throw new Error('something was added that she did not ask for');
     if (!/\d/.test(words) && money(after[f]) !== money(files[f])) throw new Error('a price moved');
   }
   return after;

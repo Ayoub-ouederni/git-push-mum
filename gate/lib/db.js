@@ -25,18 +25,33 @@ export function openDb(file) {
     );
     CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL);
   `);
-  const columns = db.prepare('PRAGMA table_info(asks)').all().map((c) => c.name);
-  for (const [name, value] of [['seal', ''], ['kind', 'push'], ['sentence_en', '']]) if (!columns.includes(name)) db.exec(`ALTER TABLE asks ADD COLUMN ${name} TEXT NOT NULL DEFAULT '${value}'`);
+  const columns = db
+    .prepare('PRAGMA table_info(asks)')
+    .all()
+    .map((c) => c.name);
+  for (const [name, value] of [
+    ['seal', ''],
+    ['kind', 'push'],
+    ['sentence_en', ''],
+  ])
+    if (!columns.includes(name)) db.exec(`ALTER TABLE asks ADD COLUMN ${name} TEXT NOT NULL DEFAULT '${value}'`);
   const get = db.prepare('SELECT v FROM settings WHERE k = ?');
   const put = db.prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v');
   const del = db.prepare('DELETE FROM settings WHERE k = ?');
   return {
     raw: db,
-    setting: (k) => { const r = get.get(k); return r ? JSON.parse(r.v) : null; },
+    setting: (k) => {
+      const r = get.get(k);
+      return r ? JSON.parse(r.v) : null;
+    },
     set: (k, v) => (v === null ? del.run(k) : put.run(k, JSON.stringify(v))),
     addAsk(a) {
-      const r = db.prepare(`INSERT INTO asks (sha, old, tar_hash, plea, facts, status, created_at)
-        VALUES (?, ?, ?, ?, ?, 'checking', ?)`).run(a.sha, a.old, a.tarHash, a.plea, JSON.stringify(a.facts), a.now);
+      const r = db
+        .prepare(
+          `INSERT INTO asks (sha, old, tar_hash, plea, facts, status, created_at)
+        VALUES (?, ?, ?, ?, ?, 'checking', ?)`,
+        )
+        .run(a.sha, a.old, a.tarHash, a.plea, JSON.stringify(a.facts), a.now);
       return this.ask(Number(r.lastInsertRowid));
     },
     ask(id) {
@@ -44,16 +59,25 @@ export function openDb(file) {
       return r && { ...r, facts: JSON.parse(r.facts) };
     },
     where(sql, ...args) {
-      return db.prepare(`SELECT * FROM asks WHERE ${sql}`).all(...args).map((r) => ({ ...r, facts: JSON.parse(r.facts) }));
+      return db
+        .prepare(`SELECT * FROM asks WHERE ${sql}`)
+        .all(...args)
+        .map((r) => ({ ...r, facts: JSON.parse(r.facts) }));
     },
     update(id, fields) {
       const keys = Object.keys(fields);
-      db.prepare(`UPDATE asks SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).run(...Object.values(fields), id);
+      db.prepare(`UPDATE asks SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).run(
+        ...Object.values(fields),
+        id,
+      );
     },
     // Moves an ask from one status to another only if it is still there: an answer can count once.
     claim(id, from, to) {
       const marks = from.map(() => '?').join(', ');
-      return db.prepare(`UPDATE asks SET status = ? WHERE id = ? AND status IN (${marks})`).run(to, id, ...from).changes === 1;
+      return (
+        db.prepare(`UPDATE asks SET status = ? WHERE id = ? AND status IN (${marks})`).run(to, id, ...from).changes ===
+        1
+      );
     },
   };
 }
