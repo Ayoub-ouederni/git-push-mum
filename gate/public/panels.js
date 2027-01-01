@@ -260,10 +260,10 @@ function confetti(s) {
 // His side: the son behind his laptop, and what her answer does to him.
 function desk(s, name) {
   const { g, w, h, n, t } = s,
-    k = Math.min(w / 300, h / 274),
+    k = Math.min(w / 300, h / 334),
     x = w * 0.5,
-    y = h - 138 * k,
-    lap = h - 78 * k,
+    y = h - 200 * k, // high enough to show the jumper
+    lap = h - 42 * k,
     take = (n >> 1) % 3,
     plain = (key, color, spot, size) =>
       back(s, key, (b) => {
@@ -335,7 +335,7 @@ function desk(s, name) {
     put(s, 'laptop', '', n % 3, x, lap, k);
   } else if (name === 'asleep') {
     plain('bedtime', '#1a1440', '#3a2f78', (_, v) => 1 - v);
-    put(s, 'son', 'asleep', (n >> 2) % 3, x - 6 * k, y + (26 + Math.sin(n * 0.16) * 3) * k, k, 0.24);
+    put(s, 'son', 'asleep', (n >> 2) % 3, x - 6 * k, y + (44 + Math.sin(n * 0.16) * 3) * k, k, 0.24);
     put(s, 'laptop', '', 0, x, lap, k);
     zzz(s, x + 84 * k, h * 0.5, k);
   } else if (name === 'eats') {
@@ -356,13 +356,13 @@ function desk(s, name) {
 }
 function inset(s) {
   const { w, h, n } = s,
-    k = Math.max(w / 190, h / 236);
+    k = Math.max(w / 210, h / 268);
   back(s, 'inset', (b) => {
     b.fillStyle = '#123a5c';
     b.fillRect(0, 0, w, h);
     dots(b, w, h, '#1f6f94', (u) => u);
   });
-  put(s, 'son', n % 30 < 2 ? 'asleep' : 'waits', (n >> 2) % 3, w * 0.5, h * 0.5 + (n % 20 < 10 ? 1 : 0), k);
+  put(s, 'son', n % 30 < 2 ? 'asleep' : 'waits', (n >> 2) % 3, w * 0.5, h * 0.47 + (n % 20 < 10 ? 1 : 0), k);
 }
 function face(s, name) {
   const [dark, light, mood] = ANSWER[name],
