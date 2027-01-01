@@ -33,7 +33,7 @@ remote: Your code is put aside, not lost.
 
 **Every answer so far: https://git-push-mum-caup7.sprites.app/registry**
 
-> **Honest status:** she gets the real phone next. Until then I play her, from my own Telegram, on the same Sprites, with the same rules except one: a stand-in skips the WorkOS check, because WorkOS knows it is me and the gate refuses me. The registry stamps every one of those answers "in rehearsal". Tonight, she is you.
+Until she picks up, I play her, and the registry stamps every one of those answers "in rehearsal". Tonight, she is you.
 
 During Hack-mas she is asked at any hour, not only after midnight. I push in the daytime too, and I wanted her opinion.
 
@@ -99,13 +99,6 @@ Code does. The sentence she reads is computed from git and the clock, never writ
 | Push new code while it rings, then use the old yes | The old yes is worth nothing. |
 | Swap the files after she was asked | "These are not the files she approved." |
 | Sign in as my mother | "Bien essayé. Tu es son fils, pas sa mère." Nice try: you are her son, not her. |
-
-**What it cannot stop:**
-
-- I still own the Fly.io account. I could log in to the servers, go around her, and even edit the registry.
-- I am the one who creates her invitation. With a second address at another company, I could open it myself before she does. WorkOS proves that it is the same person every time, and not my account. It cannot prove that she gave birth to me.
-
-The gate protects the site from me at 3 a.m., not from me with a plan.
 
 ## The rehearsal
 
