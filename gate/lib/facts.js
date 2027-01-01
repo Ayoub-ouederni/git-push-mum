@@ -25,6 +25,11 @@ const NAMES = [
 const list = (a, and) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} ${and} ${a.at(-1)}`);
 const nth = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
+// When only the letters grew, say so: no colour has changed.
+const noSize = (css) => css.replace(/(font(-size)?|line-height)\s*:[^;}]*/g, '');
+export const lettersOnly = (before, after) => Object.keys(after).every((f) => after[f] === before[f] || (before[f] && noSize(after[f]) === noSize(before[f])));
+export const SIZE = { fr: 'la taille des lettres', en: 'the size of the letters' };
+
 export const things = (files, lang = 'fr') => list([...new Set(files.map((f) => NAMES.find(([re]) => re.test(f.name))[lang === 'fr' ? 1 : 2]))].slice(0, 3), lang === 'fr' ? 'et' : 'and');
 
 export function sentence({ files, tries, now, tz, plea, undone, lang = 'fr' }) {

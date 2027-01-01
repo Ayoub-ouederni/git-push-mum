@@ -205,7 +205,7 @@ const page = async () => (await fetch(`http://127.0.0.1:${P.prod}/`)).text(), ga
 test('« C\'est écrit trop petit » becomes a commit in her name, once she has seen it', async () => {
   const before = await live(); writes = () => [{ file: 'index.html', find: 'font: 18px/1.5', replace: 'font: 27px/1.5' }];
   await speaks({ 'ar-TN': ['', 0], fr: ["C'est écrit trop petit.", 0.95] }); assert.equal(shown().length, 1, 'she is shown something'); assert.deepEqual(await live(), before, 'nothing moves before she says yes');
-  assert.match(shown()[0].text, /Tu as demandé : « C'est écrit trop petit\. »\nJ'ai changé la page d'accueil/);
+  assert.match(shown()[0].text, /Tu as demandé : « C'est écrit trop petit\. »\nJ'ai changé la taille des lettres/);
   const look = shown()[0].reply_markup.inline_keyboard[0][0].url.split('?')[0]; assert.match(await (await fetch(look)).text(), /Avant[\s\S]*Après/);
   assert.match(await (await fetch(`${look}before/index.html`)).text(), /18px/); const r = await fetch(`${look}after/index.html`); assert.match(await r.text(), /27px/); assert.match(r.headers.get('content-security-policy'), /default-src 'none'/);
   assert.equal((await fetch(`${look}after/..%2f..%2f..%2fregistry.db`)).status, 404); assert.equal(asked.at(-1).model, 'one:free');

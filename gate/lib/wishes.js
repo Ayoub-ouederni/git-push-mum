@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { rmSync, writeFileSync } from 'node:fs';
 import { apply, bigger, letters } from './coder.js';
-import { things } from './facts.js';
+import { SIZE, lettersOnly, things } from './facts.js';
 
 export function createWishes({ db, tg, cell, coder, cfg, head, T, now, log, mum, quietly }) {
   const git = (args, opt) => execFileSync('git', ['-C', cfg.repo, ...args], { maxBuffer: 64 << 20, ...opt });
@@ -33,7 +33,7 @@ export function createWishes({ db, tg, cell, coder, cfg, head, T, now, log, mum,
     if (leaks.status !== 0) throw new Error('the search for passwords did not pass');
     const tar = git(['archive', '--format=tar', sha]), r = await cell.run(tar);
     if (!r.ok) throw new Error(`the tests failed: ${r.why}`);
-    return { sha, tar, by };
+    return { sha, tar, by, after };
   }
 
   async function ask(words, channel, kind) {
@@ -46,8 +46,9 @@ export function createWishes({ db, tg, cell, coder, cfg, head, T, now, log, mum,
     for (const o of db.where("status = 'shown'")) if (db.claim(o.id, ['shown'], 'replaced')) quietly(tg.close(o, T.otherWish));
     writeFileSync(`${cfg.data}/held/${done.sha}.tar`, done.tar);
     const files = git(['diff', '--numstat', '--no-renames', old, done.sha]).toString().trim().split('\n').map((l) => { const [add, del, name] = l.split('\t'); return { name, add: Number(add) || 0, del: Number(del) || 0 }; });
+    const size = lettersOnly(before, done.after), what = (lang) => (size ? SIZE[lang] : things(files, lang));
     const row = db.addAsk({ sha: done.sha, old, tarHash: createHash('sha256').update(done.tar).digest('hex'), plea: '', facts: { files, by: done.by }, now: now() });
-    db.update(row.id, { kind: 'wish', sentence: T.wished(words, things(files, cfg.lang)), sentence_en: `She asked: “${words}”\nWhat changed: ${things(files, 'en')}. Written by ${done.by}.`, stand_in: mum().standIn ? 1 : 0 });
+    db.update(row.id, { kind: 'wish', sentence: T.wished(words, what(cfg.lang === 'en' ? 'en' : 'fr')), sentence_en: `She asked: “${words}”\nWhat changed: ${what('en')}. Written by ${done.by}.`, stand_in: mum().standIn ? 1 : 0 });
     const url = await cfg.preview?.({ id: row.id, before: git(['archive', '--format=tar', old]), after: done.tar, page: files.find((f) => f.name.endsWith('.html'))?.name ?? 'index.html' });
     const m = await tg.show(db.ask(row.id), url); db.update(row.id, { status: 'shown', message_id: m.message_id });
     return true;

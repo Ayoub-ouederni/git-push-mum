@@ -82,7 +82,7 @@ iframe { display: block; width: 100%; height: 15rem; border: .5rem solid #c99a34
 .next { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
 .next button { font-weight: bold; min-height: 3.2rem; }
 #undo { background: #ffbe63; } #fresh { background: none; color: var(--cream); outline-color: #fff8; box-shadow: none; }
-#truth { margin: 1.4rem 0 .6rem; font-size: .85rem; opacity: .8; }
+#truth, #how { margin: 1.4rem 0 .6rem; font-size: .85rem; opacity: .85; } #how { margin-top: 0; }
 a { color: var(--gold); }
 #real { font-weight: bold; }
 
