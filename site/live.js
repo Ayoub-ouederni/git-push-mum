@@ -5,9 +5,10 @@
   const v = await get('/live/version.json');
   if (v?.at) {
     $('date').textContent = `${when(v.at, { day: 'numeric', month: 'long', year: 'numeric' })}\n${when(v.at, { hour: '2-digit', minute: '2-digit' })} in Tunis\nversion ${v.sha.slice(0, 7)}`;
-    if (v.by !== 'mum') { $('paper').classList.add('rehearsal'); $('stamp').textContent = v.by === 'stand-in' ? 'répétition' : 'de jour'; $('by').textContent = v.by === 'stand-in' ? 'in rehearsal, by somebody standing in for my mother' : 'by the tests, in daylight'; }
+    if (v.by !== 'mum') { $('paper').classList.add('rehearsal'); $('stamp').lang = 'en'; $('stamp').textContent = v.by === 'stand-in' ? 'rehearsal' : 'daylight'; $('by').textContent = v.by === 'stand-in' ? 'in rehearsal, by her son' : 'by the tests, in daylight'; }
   }
   const asks = (await get('https://git-push-mum-caup7.sprites.app/registry.json')) ?? [], said = asks.filter((a) => a.words).slice(0, 3);
+  $('yet').hidden = asks.some((a) => a.words && !a.rehearsal);
   if (!said.length) return;
   $('last').replaceChildren(...said.map((a) => {
     const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('small');
