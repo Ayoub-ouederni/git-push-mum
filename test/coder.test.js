@@ -21,3 +21,6 @@ test('busy, nonsense, a script: each time the next model gets its chance, and a 
 test('when none can, it says so, once', async () => {
   const { result } = await asking({ 'a:free': [5, 429, ''], 'b:free': [60, 500, ''] }, { patience: 10 }); assert.match(result.message, /no model could: .*a:free.*b:free/);
 });
+test('two clear noes are enough: a joke does not use up the free answers of the day', async () => {
+  const no = [5, 200, '{"edits":[]}'], { asked, result } = await asking({ 'a:free': no, 'b:free': no, 'c:free': [5, 200, good] }); assert.match(result.message, /not about the site/); assert.deepEqual(asked, ['a:free', 'b:free']);
+});

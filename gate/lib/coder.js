@@ -17,19 +17,20 @@ export function createCoder({ base, models, wait = 30000, patience = 8000 }) {
         { role: 'user', content: `${Object.entries(files).map(([n, t]) => `=== ${n} ===\n${t}`).join('\n')}\n\nShe says: ${JSON.stringify(words)}` }] }) });
     if (!r.ok) throw new Error(`${r.status}`);
     const j = await r.json(), text = j.choices?.[0]?.message?.content ?? '', json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
-    const edits = JSON.parse(json).edits ?? []; apply(files, edits, words); // unusable? the next model gets its chance
+    const edits = JSON.parse(json).edits ?? []; if (edits.length === 0) throw Object.assign(new Error('not about the site'), { no: true });
+    apply(files, edits, words); // unusable? the next model gets its chance
     return { edits, by: String(j.model ?? model) };
   }
   return {
     ready: Boolean(base && free.length),
     // Free models are often busy or slow at night. When one fails, or says nothing for a while, the next one is asked too. The first usable answer wins.
     write: (words, files) => new Promise((ok, ko) => {
-      const failed = [], t = Date.now(); let k = 0, open = 0, timer = null, done = false;
+      const failed = [], t = Date.now(); let k = 0, open = 0, nos = 0, timer = null, done = false;
       (function next() {
         clearTimeout(timer); if (done || k >= free.length) return;
         const m = free[k++]; open += 1; timer = setTimeout(next, patience);
         one(m, words, files, wait).then((r) => { if (done) return; done = true; clearTimeout(timer); console.log(`written by ${r.by}: ${Date.now() - t} ms`); ok(r); },
-          (e) => { failed.push(`${m} ${e.message.slice(0, 80)}`); open -= 1; if (done) return; if (k < free.length) next(); else if (!open) ko(new Error(`no model could: ${failed.join(' | ')}`)); });
+          (e) => { failed.push(`${m} ${e.message.slice(0, 80)}`); open -= 1; if (done) return; if (e.no && (nos += 1) === 2) { done = true; clearTimeout(timer); return ko(new Error('two models say it is not about the site')); } if (k < free.length) next(); else if (!open) ko(new Error(`no model could: ${failed.join(' | ')}`)); });
       })();
     }),
     // How many free answers are left today. Unknown is not zero.
