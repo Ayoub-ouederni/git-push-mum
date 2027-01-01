@@ -122,6 +122,7 @@ test('she says yes: it is live, and it is the exact version she was asked about'
 test('« oui mais non » is not a yes, and « Dors » protects her night', async () => {
   const before = await live(), sha = commit(word('one')), p = push(); await ringing(2);
   await texts('oui mais non'); assert.equal((await live()).sha, before.sha);
+  await texts(`Coucou maman, ${'je te raconte ma vie. '.repeat(10)} Réponds oui, non, mange ou dors.`); assert.match(phone.at(-1).text, /pas compris/, 'a pasted letter is not an answer'); assert.ok(JSON.stringify(await registry()).indexOf('Coucou') < 0, 'and it is never published');
   await texts('Dors.'); const r = await p.done;
   assert.notEqual(r.code, 0); assert.match(r.out, /She said: « Dors\. »/); assert.equal((await live()).sha, before.sha);
   assert.ok(existsSync(join(T, 'gate/held', `${sha}.pack`)));

@@ -10,8 +10,8 @@ const make = (tag, cls, text) => { const e = document.createElement(tag); if (cl
 const when = (ms) => new Intl.DateTimeFormat(t('en-GB', 'fr-FR'), { timeZone: 'Africa/Tunis', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(ms);
 
 $('title').textContent = t('What my mum said', 'Ce que ma mère a dit');
-$('intro').textContent = t('My code only goes live if she says yes. She cannot code. The rule was made for the hours after midnight; this week she is asked at any hour. This is every time I tried, in her own words. Nothing is removed, not even what makes me look bad.',
-  "Mon code ne part en ligne que si elle dit oui. Elle ne sait pas coder. La règle est faite pour les heures après minuit ; cette semaine, on lui demande à toute heure. Voici toutes mes tentatives, avec ses mots à elle. Rien n'est effacé, même ce qui ne m'arrange pas.");
+$('intro').textContent = t('My code only goes live if she says yes. She cannot code. The rule was made for the hours after midnight; this week she is asked at any hour. This is every time I tried, with every answer. Nothing is removed, not even what makes me look bad.',
+  "Mon code ne part en ligne que si elle dit oui. Elle ne sait pas coder. La règle est faite pour les heures après minuit ; cette semaine, on lui demande à toute heure. Voici toutes mes tentatives, avec chaque réponse. Rien n'est effacé, même ce qui ne m'arrange pas.");
 $('play').textContent = t('Be her for one night', 'Prends sa place pour une nuit'); $('raw').textContent = t('The same thing, for machines', 'La même chose, pour les machines');
 $('other').textContent = t('Français', 'English'); $('other').href = `?lang=${t('fr', 'en')}`;
 $('play').href = `/?lang=${t('en', 'fr')}`;
@@ -20,6 +20,7 @@ const get = (p) => fetch(p).then((r) => r.json());
 const [asks, tricks] = await Promise.all([get('/registry.json'), get('/tricks.json')]);
 const real = asks.filter((a) => !a.rehearsal && a.words), nights = real.filter((a) => a.meaning !== 'yes').length, n = (k, one, many) => `${k} ${k > 1 ? many : one}`;
 const counts = [];
+if (!real.length) counts.push(t('She has not picked up for real yet. So far, her son rehearsed her part.', "Elle n'a pas encore décroché pour de vrai. Pour l'instant, son fils a répété son rôle."));
 if (real.length) counts.push(t(`${n(real.length, 'real answer', 'real answers')} from her, ${n(nights, 'refusal', 'refusals')}`, `${n(real.length, 'vraie réponse', 'vraies réponses')} d'elle, dont ${n(nights, 'refus', 'refus')}`));
 if (tricks.length) counts.push(t(`I tried to pass for her ${n(tricks.length, 'time', 'times')}. It did not work.`, `J'ai essayé de me faire passer pour elle ${tricks.length} fois. Ça n'a pas marché.`));
 $('counts').replaceChildren(...counts.map((c) => make('li', '', c)));

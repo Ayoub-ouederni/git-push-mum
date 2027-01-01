@@ -29,7 +29,9 @@ remote: Your code is put aside, not lost.
 
 **Be her for one night: https://git-push-mum-caup7.sprites.app** (no account, works on a phone, in English or French)
 
-**Everything she really answered: https://git-push-mum-caup7.sprites.app/registry** (rehearsals are marked)
+**Every answer so far: https://git-push-mum-caup7.sprites.app/registry**
+
+> **Honest status:** my mother has not picked up for real yet. I rehearsed her part myself, from my own Telegram, on the same Sprites, with the same rules. The registry marks every rehearsal. The invitation is ready for her.
 
 During Hack-mas she is asked at any hour, not only after midnight. I push in the daytime too, and I wanted her opinion.
 
@@ -141,6 +143,6 @@ ops/keychain.sh       # your push key goes straight into the Mac keychain
 
 ## Credits
 
-The living room, the phone and the son are generated pictures: prompts in `design/`. The bell is a real one: [UK GPO telephone model 706](https://freesound.org/s/686655/), recorded by odilonmarcenaro, CC0. The code was written with Claude Code during Hack-mas. The mother is real.
+The living room, the phone and the son are generated pictures: prompts in `design/`. The bell is a real one: [UK GPO telephone model 706](https://freesound.org/s/686655/), recorded by odilonmarcenaro, CC0. The code was written with Claude Code during Hack-mas. The mother is real. She has not picked up yet.
 
 MIT licence.

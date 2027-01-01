@@ -19,7 +19,7 @@ export const WORDS = {
     site: 'His shop, right now', turn: 'Your turn. Ask for something.', small: 'It is written too small', type: 'or type what you want', send: 'Ask', before: 'Before', later: 'After', like: 'Yes, like that', leave: 'No, leave it', kept: 'All right. Nothing has changed.',
     undo: 'Put it back', again: 'Let him try again', fresh: 'Start the night again',
     full: 'Too many mothers are awake. Try again a little later.', gone: 'This night is over. Start another one.',
-    real: 'What his real mum answered', truth: 'This is a rehearsal. The git push is real, the refusal is real, the shop is yours alone. My real mum is not being called.',
+    real: 'The registry: every answer so far', truth: 'This is a rehearsal. The git push is real, the refusal is real, the shop is yours alone. My real mum is not being called.',
   },
   fr: {
     other: 'English', who: 'Tu es sa mère. Tu ne sais pas coder. Le téléphone sonne.', queue: (n) => `D'autres fils appellent leur mère. Encore ${n} avant toi.`,
@@ -40,6 +40,6 @@ export const WORDS = {
     site: 'Sa boutique, en ce moment', turn: 'À toi. Demande quelque chose.', small: "C'est écrit trop petit", type: 'ou écris ce que tu veux', send: 'Demander', before: 'Avant', later: 'Après', like: 'Oui, comme ça', leave: 'Non, laisse', kept: "D'accord. Rien n'a changé.",
     undo: 'Remets comme avant', again: 'Laisse-le réessayer', fresh: 'Recommencer la nuit',
     full: 'Trop de mères sont réveillées. Réessaie un peu plus tard.', gone: 'Cette nuit est finie. Commences-en une autre.',
-    real: 'Ce que sa vraie mère a répondu', truth: "C'est une répétition. Le git push est vrai, le refus est vrai, la boutique n'est qu'à toi. Ma vraie mère n'est pas appelée.",
+    real: 'Le registre : toutes les réponses', truth: "C'est une répétition. Le git push est vrai, le refus est vrai, la boutique n'est qu'à toi. Ma vraie mère n'est pas appelée.",
   },
 };

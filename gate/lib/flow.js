@@ -193,6 +193,7 @@ export function createFlow({ db, tg, cell, prod, id, ears, coder, cfg, now = Dat
   const open = () => db.where("status IN ('ringing', 'held', 'shown') AND message_id IS NOT NULL ORDER BY id DESC LIMIT 1")[0];
 
   async function hear(words, channel, verdict = understand(words)) {
+    if (channel === 'text' && words.length > 200) return quietly(tg.say(T.unclear(''))); // a whole letter pasted here is not an answer, whatever words are in it
     if (verdict === 'undo') return undo(words);
     const ask = open(), wanted = verdict === 'unclear' && wish(words);
     if (wanted) return wishes.ask(words, channel, wanted);
