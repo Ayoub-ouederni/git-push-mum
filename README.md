@@ -145,6 +145,6 @@ ops/keychain.sh       # your push key goes straight into the Mac keychain
 
 ## Credits
 
-Every picture is drawn by code, line by line, in your browser: [`gate/public/ink.js`](gate/public/ink.js) has the characters, [`gate/public/panels.js`](gate/public/panels.js) the scenes. No photo, no generated image. The letters are [Londrina Solid](https://fonts.google.com/specimen/Londrina+Solid) and [Rubik](https://fonts.google.com/specimen/Rubik), both under the SIL Open Font License. In the video, a clone of my own voice plays her. The bell is a real one: [UK GPO telephone model 706](https://freesound.org/s/686655/), recorded by odilonmarcenaro, CC0. The code was written with Claude Code during Hack-mas. The mother is real.
+Every picture is drawn by code, line by line, in your browser: [`gate/public/ink.js`](gate/public/ink.js) has the characters, [`gate/public/panels.js`](gate/public/panels.js) the scenes. No photo, no generated image. The letters are [Londrina Solid](https://fonts.google.com/specimen/Londrina+Solid) and [Rubik](https://fonts.google.com/specimen/Rubik), both under the SIL Open Font License. In the video the voice is mine, and until she picks up I lend it to her too. The bell is a real one: [UK GPO telephone model 706](https://freesound.org/s/686655/), recorded by odilonmarcenaro, CC0. The code was written with Claude Code during Hack-mas. The mother is real.
 
 MIT licence.
