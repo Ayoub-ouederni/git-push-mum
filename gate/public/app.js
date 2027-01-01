@@ -1,5 +1,6 @@
 // The stranger is the mother. Everything shown here comes from a real git push running behind the page.
 import { WORDS } from './words.js';
+import { showChange } from './look.js';
 
 const tie = (t) =>
   t
@@ -65,6 +66,7 @@ const note = (t) => {
   $('note').textContent = tie(t);
   $('reply').textContent = tie(t);
 };
+const fresh = (id) => new Promise((ok) => $(id).addEventListener('load', ok, { once: true }));
 const lost = () => {
   note(W.lost);
   return { ok: false, lost: true };
@@ -226,6 +228,7 @@ const on = {
   shown: (e) => {
     looked = e.page;
     note(e.sentence);
+    Promise.all([fresh('old'), fresh('new')]).then(() => showChange($('old'), $('new')));
     $('old').src = `/v/${room}/page/${e.page}?${Date.now()}`;
     $('new').src = `/v/${room}/draft/${e.page}?${Date.now()}`;
     $('compare').hidden = false;
@@ -235,6 +238,8 @@ const on = {
   },
   hers: () => {
     shown = looked;
+    const y = $('new').contentWindow?.scrollY ?? 0; // his shop opens where she was looking
+    fresh('site').then(() => $('site').contentWindow.scrollTo(0, y));
     tell('hers');
   },
   verdict: (e) => {

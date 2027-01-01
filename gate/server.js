@@ -425,8 +425,8 @@ async function web(q, r) {
     });
     const [before, after, next] = TEXTS[herLanguage()].page;
     return r.end(`<!doctype html><html lang="${herLanguage()}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${before} / ${after}</title>
-<style>body{margin:0;background:#3a0f16;color:#fff3da;font:24px/1.3 Georgia,serif}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;padding:1rem}h2{margin:.2em 0;font-size:1.2em}iframe{width:100%;height:40vh;border:8px solid #c99a34;border-radius:6px;background:#fff;box-sizing:border-box}p{padding:0 1rem 1rem;margin:0}</style>
-<main><section><h2>${before}</h2><iframe title="${before}" src="before/${p}"></iframe></section><section><h2>${after}</h2><iframe title="${after}" src="after/${p}"></iframe></section></main><p>${next}</p></html>`);
+<style>body{margin:0;background:#3a0f16;color:#fff3da;font:24px/1.3 Georgia,serif}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;padding:1rem}h2{margin:.2em 0;font-size:1.2em}iframe{width:100%;height:max(36vh,15rem);border:8px solid #c99a34;border-radius:6px;background:#fff;box-sizing:border-box}p{padding:0 1rem 1rem;margin:0}</style><body class="look">
+<main><section><h2>${before}</h2><iframe title="${before}" src="before/${p}"></iframe></section><section><h2>${after}</h2><iframe title="${after}" src="after/${p}"></iframe></section></main><p>${next}</p><script type="module" src="/look.js"></script></body></html>`);
   }
   if (u.pathname === '/registry.json') {
     r.setHeader('content-type', 'application/json');
