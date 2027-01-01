@@ -619,7 +619,8 @@ iframe {
 a {
   color: var(--gold);
 }
-#real {
+#real,
+#home {
   font-weight: bold;
 }
 

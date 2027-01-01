@@ -32,8 +32,13 @@ const TYPES = {
 
 http
   .createServer((q, r) => {
-    const path = decodeURIComponent(new URL(q.url, 'http://x').pathname),
-      now = live();
+    let path;
+    try {
+      path = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+    } catch {
+      return r.writeHead(400, { 'content-type': 'text/plain' }).end('I cannot read this address.\n');
+    }
+    const now = live();
     if (path === '/live/version.json') {
       r.setHeader('content-type', TYPES['.json']);
       r.setHeader('cache-control', 'no-store');

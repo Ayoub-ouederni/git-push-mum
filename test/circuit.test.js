@@ -273,6 +273,22 @@ test('a stranger cannot push', async () => {
   assert.notEqual(r.code, 0);
   assert.equal((await registry()).length, 0);
 });
+test('a badly written address is refused, and nobody falls over', async () => {
+  const ask = (port, path) =>
+    new Promise((ok, ko) =>
+      http
+        .get({ host: '127.0.0.1', port, path }, (r) => {
+          r.resume();
+          ok(r.statusCode);
+        })
+        .on('error', ko),
+    );
+  for (const port of [P.gate, P.prod])
+    for (const path of ['/%', '//', '/%E0%A4%A']) assert.equal(await ask(port, path), 400, `${port} ${path}`);
+  assert.equal(await ask(P.gate, '/'), 200);
+  assert.equal(await ask(P.prod, '/'), 503, 'still standing, and still empty');
+});
+
 test('without mum, nothing goes live', async () => {
   const r = await push().done;
   assert.notEqual(r.code, 0);

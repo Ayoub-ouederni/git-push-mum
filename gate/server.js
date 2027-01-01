@@ -466,7 +466,8 @@ async function inside(q, r) {
 const guard = (f) => (q, r) =>
   f(q, r).catch((e) => {
     console.error(e.message);
-    if (!r.headersSent) r.writeHead(500);
+    const unreadable = e instanceof URIError || e.code === 'ERR_INVALID_URL';
+    if (!r.headersSent) r.writeHead(unreadable ? 400 : 500);
     r.end();
   });
 const server = http.createServer(guard(web));

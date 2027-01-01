@@ -29,6 +29,8 @@ remote: Your code is put aside, not lost.
 
 **Be her for one night: https://git-push-mum-caup7.sprites.app** (no account, works on a phone, in English or French)
 
+**The real site she guards: https://approved-by-mum-caup7.sprites.app**
+
 **Every answer so far: https://git-push-mum-caup7.sprites.app/registry**
 
 > **Honest status:** she gets the real phone next. Until then I play her, from my own Telegram, on the same Sprites, with the same rules, and the registry stamps every one of those answers "rehearsal". Tonight, she is you.
